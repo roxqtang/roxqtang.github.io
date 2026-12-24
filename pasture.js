@@ -26,29 +26,72 @@ sprite.src='assets/holstein.webp?v=6'
 const places=[[.115,.799,19,1],[.23,.665,31,2],[.365,.83,23,0],[.436,.61,15,1],[.636,.78,34,3],[.745,.62,20,1],[.88,.87,27,2],[.946,.714,15,0],[.062,.57,26,3],[.565,.675,18,0],
 [.186,.88],[.303,.742],[.535,.87],[.681,.68],[.836,.76]]
 const blooms=[[11,1.4,'#fffdf1','#e89712'],[6,2.8,'#ffcf32','#ae5c12'],[5,3.5,'#ff5842','#44272a'],[7,1.9,'#c6b1ff','#ffdf77']]
-const clamp=(x,l,h)=>Math.min(h,Math.max(l,x)),skyline=[.427,.43,.455,.47,.468,.461,.497,.51,.518,.47,.44,.433,.454,.481,.479,.457,.468];
+const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 let W,H,bg,tray,redraw=0,fields=[],x,y,angle=0,frame=0,eat=0,last=0,target,auto=false,pause=0,prev=-1
-function topAt(X){let s=clamp(((X-W/2)/bg+.5)*16,0,15.99),i=Math.floor(s);return H*(skyline[i]+(skyline[i+1]-skyline[i])*(s-i)+.033)}
-function limit(X,Y){let margin=clamp(H*.087,44,128);X=clamp(X,margin,W-margin)
-let edge=Math.max(0,Math.abs(X-W/2)-tray.width/2-margin),floor=Math.min(H-16,tray.top-8+edge)
-return [X,clamp(Y,topAt(X),floor)]}
+// Wallpaper cross-sections, back to front. Each pair is a hollow and its nearer ridge.
+const hills=[
+[411,410,422,436,439,451,448,443,450,479,475,487,473,441,421,414,425,452,456,449,438,446],
+[436,457,481,495,473,461,458,454,461,491,533,566,574,473,442,426,438,456,474,453,450,454],
+[419,432,458,474,454,470,469,467,478,503,502,529,557,506,465,439,450,462,458,455,462,466],
+[493,515,533,553,565,570,562,559,566,587,593,638,614,580,558,539,521,515,513,528,544,568],
+[464,480,502,524,540,535,526,524,539,569,609,605,576,546,520,498,483,476,478,490,509,534],
+[493,505,527,555,578,605,630,650,636,619,626,633,621,613,599,583,577,580,650,646,633,617],
+[522,534,552,586,577,578,606,634,649,661,666,665,667,674,676,675,672,662,641,617,598,587]]
+let masks,unit,margin,z,outside=false
+function height(i,X){
+ if(i===7)return 715*unit
+ const q=clamp(((X-W/2)/bg+.5)*20.9,0,20.99),j=Math.floor(q),r=hills[i]
+ return unit*(r[j]+(r[j+1]-r[j])*(q-j))
+}
+function surface(X,Z){
+ const d=Math.max(0,(Z/unit-435)/40),i=Math.floor(d)
+ if(i>=7)return Z
+ const a=height(i,X)
+ return a+(height(i+1,X)-a)*(d-i)
+}
+// Pick the frontmost ground under the pointer, skipping hidden slopes.
+function depth(X,Y){
+ let front=715*unit
+ if(Y>=front)return Y
+ for(let i=6;i>=0;i--){
+  const back=height(i,X)
+  if(Y>=back)return unit*(435+40*(i+(Y-back)/(front-back)))
+  front=back
+ }
+ return 435*unit
+}
+function floorAt(X){return Math.min(H-16,tray.top-8+Math.max(0,Math.abs(X-W/2)-tray.width/2-margin))}
+function limit(X,Y){
+ X=clamp(X,margin,W-margin)
+ return [X,depth(X,Math.min(Y,floorAt(X)))]
+}
 function resize(){
 hint.hidden=true
 let u=W?x/W:.49,v=H?y/H:.783
 W=innerWidth;H=innerHeight;bg=Math.max(W,H*1672/940)
+unit=H/940;margin=clamp(H*.087,44,128)
+masks=[2,4,6].map(i=>{
+ const path=new Path2D()
+ path.moveTo(0,0)
+ hills[i].forEach((v,j)=>path.lineTo((j/20.9-.5)*bg+W/2,v*unit))
+ path.lineTo(W,0);path.closePath()
+ return path
+})
 redraw=0;tray=dock.getBoundingClientRect();document.body.style.backgroundSize=bg+'px '+H+'px'
 const d=Math.min(devicePixelRatio,2);c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0)
-fields=places.flatMap(([u,v,h,type],i)=>{let [a,b]=limit(u*W,v*H);return W<640&&[0,3,6,7,10,12,13].includes(i)?[]:[{x:a,y:b,g:!h,h,type,i,until:fields.find(f=>f.i===i)?.until||0}]})
-target=[x,y]=limit(u*W,v*H)
+fields=places.flatMap(([u,v,h,type],i)=>{let [a,b]=limit(u*W,v*H);return W<640&&[0,3,6,7,10,12,13].includes(i)?[]:[{x:a,y:surface(a,b),z:b,g:!h,h,type,i,until:fields.find(f=>f.i===i)?.until||0}]})
+target=[x,z]=limit(u*W,v*H);y=surface(x,z)
 }
 resize();addEventListener('resize',resize)
+document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')outside=true})
+document.documentElement.addEventListener('pointerenter',()=>outside=false)
 function aim(e){
 if(!win.hidden||e.target===moo||e.target===hint||e.target.closest('nav,header,section,#popup')||e.pointerType==='touch'&&e.type!=='pointerup')return
 if(auto){auto=false;pause=0}
 const hit=fields.find(o=>{
 let s=scale(o),dy=(o.y-e.clientY)/s
 return o.until<performance.now()&&Math.abs(e.clientX-o.x)<18*s&&dy>-6&&dy<(o.h||19)+8})
-target=hit?[hit.x,hit.y]:limit(e.clientX,e.clientY)
+target=hit?[hit.x,hit.z]:limit(e.clientX,e.clientY)
 }
 addEventListener('pointermove',aim);addEventListener('pointerup',aim)
 function sticker(o){
@@ -61,7 +104,7 @@ p.style.left=clamp(o.x,100,W-100)+'px';p.style.top=o.y-26+'px';p.style.setProper
 document.querySelector('#stickers').append(p);setTimeout(()=>p.remove(),2000)
 }
 function ellipse(a,b,w,h,color,angle=0){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(a,b,w,h,angle,0,2*PI);ctx.fill()}
-function scale(o){return clamp(H/830,.72,1.55)*(.64+1.15*(o.y/H-.49))}
+function scale(o){return clamp(H/830,.72,1.55)*(.64+1.15*(o.z/H-.49))}
 function plant(o,now){
 ctx.save();ctx.translate(o.x,o.y);let s=scale(o);ctx.scale(s,s)
 ellipse(5,0,14,2,'#122d145e');for(let j=-9;j<=9;j++){
@@ -87,10 +130,11 @@ function tick(t){
 requestAnimationFrame(tick);if(t-last<32)return
 let dt=Math.min((t-last)/1000,.066);last=t
 if(!sprite.complete||!sprite.naturalWidth)return
-if(auto===win.hidden){auto=!win.hidden;target=[x,y];pause=t+650}
-if(auto&&t>pause&&hypot(target[0]-x,target[1]-y)<3){target=limit(random()*W,(.55+random()*.36)*H);pause=t+650}
-let size=clamp(H*.083,49,127)*clamp(.46+(y/H-.49)*1.83,.43,1.28),dx=target[0]-x,dy=target[1]-y,dist=hypot(dx,dy),moving=dist>2&&!eat&&prefs.motion
-if(auto||!pop.hidden){
+const roam=outside||!win.hidden
+if(auto!==roam){auto=roam;pause=t+650;if(auto)target=[x,z]}
+if(auto&&t>pause&&hypot(target[0]-x,target[1]-z)<3){target=limit(random()*W,(.55+random()*.36)*H);pause=t+650}
+let size=clamp(H*.083,49,127)*clamp(.46+(z/H-.49)*1.83,.43,1.28),dx=target[0]-x,dy=target[1]-z,dist=hypot(dx,dy),moving=dist>2&&!eat&&prefs.motion
+if(!win.hidden||!pop.hidden){
  if(!hint.hidden)hint.hidden=true
 }else if(hint.hidden&&t>=nextHint)speak(met?null:'click me')
 if(!moving&&!eat&&t<redraw)return
@@ -98,8 +142,11 @@ redraw=moving||eat?0:Math.min(...fields.map(o=>o.until>t?o.until:Infinity))
 if(moving){
 let turn=Math.atan2(dy*2,dx)-angle
 turn=Math.atan2(sin(turn),cos(turn));angle+=clamp(turn,-5.4*dt,5.4*dt)
-let v=Math.min(dist,dt*size*(auto?.66:1.48)*clamp(1.45-Math.abs(turn),0,1))
-;[x,y]=limit(x+v*dx/dist,y+v*dy/dist);frame=(frame+v/size*16)%14
+// Limit the projected stride on steep descents.
+const rise=surface(x+dx/dist,z+dy/dist)-y
+const v=Math.min(dist,dt*size*(auto?.66:1.48)*clamp(1.45-Math.abs(turn),0,1)/Math.max(1,hypot(dx/dist,rise)))
+x+=v*dx/dist;z=Math.min(floorAt(x),z+v*dy/dist)
+y=surface(x,z);frame=(frame+v/size*16)%14
 if(auto&&dist-v<=2)pause=t+2200+random()*3600
 }
 if(!hint.hidden){
@@ -115,20 +162,29 @@ if(!hint.hidden){
 ctx.clearRect(0,0,W,H)
 for(const o of fields){
 plant(o,t)
-let u=x+(o.g?.405:0)*size*cos(angle),v=y+(o.g?.07:0)*size*sin(angle)
-if(moving&&o.until<t&&Math.abs(o.x-u)<size*(o.g?.18:.345)&&Math.abs(o.y-v)<Math.max(8,size*.155)){
+let u=x+(o.g?.405:0)*size*cos(angle),v=z+(o.g?.07:0)*size*sin(angle)
+if(moving&&o.until<t&&Math.abs(o.x-u)<size*(o.g?.18:.345)&&Math.abs(o.z-v)<Math.max(8,size*.155)){
 o.until=t+(o.g?26000:14000);if(o.g){eat=t;pause=t+4250}else sticker(o)}
 }
 let k=moving?Math.floor(frame):14
 if(eat){let elapsed=(t-eat)/1000;k=14+clamp(Math.floor(Math.min(elapsed,2.3-elapsed)*17),0,7);if(k===21)k+=Math.floor((1+sin(elapsed*16))*1.1);if(elapsed>=2.3)eat=0}
 // Screen Y increases toward the viewer. The rendered yaw rows turn away.
 const facing=(16-Math.round(angle/PI*8)%16)%16,w=size*216/132
-moo.style.transform=`translate(${x}px,${y}px) scale(${Math.max(.44,size*(.45+.91*Math.abs(cos(angle)))/100)},${Math.max(.63,size/100)}) translate(-50%,-100%)`
+const ridge=z<515*unit?0:z<595*unit?1:z<675*unit?2:-1
+const hidden=ridge<0?0:Math.max(0,y-height(2*ridge+2,x))
+moo.style.visibility=hint.style.visibility=hidden>size*.72?'hidden':''
+moo.style.transform=`translate(${x}px,${y-hidden}px) scale(${Math.max(.44,size*(.45+.91*Math.abs(cos(angle)))/100)},${Math.max(.63,size/100)*(1-hidden/size)}) translate(-50%,-100%)`
 const draw=()=>ctx.drawImage(sprite,k*216,facing*132,216,132,x-w/2,y-.872*size,w,size)
+ctx.save()
+if(ridge>=0)ctx.clip(masks[ridge])
+ctx.translate(x,y)
+const slope=(surface(x+size*.4,z)-surface(x-size*.4,z))/(size*.8)
+ctx.rotate(Math.atan(slope)*cos(angle)**2)
+ctx.translate(-x,-y)
 ctx.save();ctx.translate(x,y)
 ctx.transform(1,0,-1.06,.16,0,0);ctx.translate(-x,-y)
 ctx.globalAlpha=.38;ctx.filter='brightness(0) blur(1.6px)';draw();ctx.restore()
-draw()
+draw();ctx.restore()
 }
 requestAnimationFrame(tick)
 })()
