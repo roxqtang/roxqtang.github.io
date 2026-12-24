@@ -2,7 +2,7 @@
 const endpoint='https://shymlgheexslhsypbzlh.supabase.co',publishable='sb_publishable_bRfu31UZoWPS9tXESOJWrg_U6EJ3jle'
 let auth,session,letters=null,expiry,version=0
 const noteBox=panes.Notes
-const draftKey='qiance-note'
+const draftKey='qiance-note',authKey='sb-'+new URL(endpoint,location.href).hostname.split('.')[0]+'-auth-token'
 let draft={}
 try{draft=JSON.parse(sessionStorage.getItem(draftKey))||{}}catch{}
 function stash(){try{sessionStorage.setItem(draftKey,JSON.stringify(draft))}catch{}}
@@ -13,7 +13,8 @@ async function request(method,payload,token){
   return res.json()
 }
 function notesView(){
- if(letters!==null)return inbox()
+ $('#title').textContent=letters===null?'Leave a note for Qiance':'Inbox'
+ if(letters!==null){if(!noteBox.querySelector('.reader'))inbox();return}
  if(noteBox.querySelector('form'))return
  noteBox.innerHTML='<form><h2>Leave a note for Qiance</h2><div class="buttons"><input name="sender" maxlength="80" placeholder="Name (optional)" aria-label="Name"><input type="email" name="email" maxlength="254" aria-label="Email" placeholder="Email (optional)"></div><small>Add your email if you’d like a reply. Only Qiance can read your message.</small><textarea name="message" maxlength="4000" required aria-label="Message" placeholder="Write a message…"></textarea><div role="status"></div><div class="buttons"><button type="reset">Clear draft</button><button type="submit" class="primary">'+icon('send')+' Send to Qiance</button></div></form>'
  const f=noteBox.querySelector('form'),status=f.querySelector('[role=status]'),send=f.querySelector('[type=submit]')
@@ -23,7 +24,8 @@ function notesView(){
  f.oninput=()=>{draft=Object.fromEntries(new FormData(f));stash();if(endpoint)status.textContent=''}
  f.onreset=()=>{draft={};stash();status.innerHTML=endpoint?'':offline}
  f.onsubmit=async e=>{
-   e.preventDefault();if(!endpoint||send.disabled||!draft.message?.trim())return
+   e.preventDefault();if(!endpoint||send.disabled)return
+   if(!draft.message?.trim()){status.textContent='Write a message before sending.';return}
    draft.id??=crypto.randomUUID();stash()
    const {id,sender,email,message}=draft
    for(const el of f.elements)el.disabled=true
@@ -45,7 +47,12 @@ function ownerControl(msg=''){
  if(!endpoint){a.textContent='Inbox connection pending.';return}
  a.innerHTML='<button class="primary">'+(session?'Sign out':'Sign in with GitHub')+'</button> '+esc(msg)
  a.firstChild.onclick=async()=>{
-   if(session){clearInbox();ownerControl();await auth.auth.signOut({scope:'local'});return}
+   if(session){
+     clearInbox();a.textContent='Signing out…'
+     try{await auth.auth.signOut({scope:'local'})}
+     catch{}finally{sessionStorage.removeItem(authKey);ownerControl()}
+     return
+   }
    try{await client();const {error}=await auth.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
    catch{ownerControl('Sign-in unavailable.')}
  }
@@ -53,21 +60,28 @@ function ownerControl(msg=''){
 async function client(){
  if(auth)return auth
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.4?bundle')
- auth=createClient(endpoint,publishable,{auth:{flowType:'pkce',storage:sessionStorage,autoRefreshToken:false,detectSessionInUrl:false}})
+ auth=createClient(endpoint,publishable,{auth:{flowType:'pkce',storageKey:authKey,storage:sessionStorage,autoRefreshToken:false,detectSessionInUrl:false}})
  return auth
 }
 async function loadInbox(){
  const v=++version
  try{
-   await client()
    const code=new URLSearchParams(location.search).get('code')
-   if(code){history.replaceState({},'',location.pathname);await auth.auth.exchangeCodeForSession(code)}
+   if(!code){
+     const saved=JSON.parse(sessionStorage.getItem(authKey))
+     if(!saved||saved.expires_at*1000<=Date.now()){
+       sessionStorage.removeItem(authKey);clearInbox();ownerControl();return
+     }
+   }
+   await client()
+   if(code){history.replaceState({},'',location.pathname);const {error}=await auth.auth.exchangeCodeForSession(code);if(error)throw error}
    const {data}=await auth.auth.getSession()
-   if(!data.session){if(code){show('Settings');ownerControl('Sign-in was not completed.')}return}
+   if(v!==version)return
+   if(!data.session){clearInbox();ownerControl();if(code){show('Settings');ownerControl('Sign-in was not completed.')}return}
    const items=await request('GET',undefined,data.session.access_token)
    if(v!==version)return
-   session=data.session;letters=items;clearTimeout(expiry)
-   expiry=setTimeout(()=>{clearInbox();ownerControl('Session expired.')},Math.max(0,session.expires_at*1000-Date.now()))
+   session=data.session;letters=items;noteBox.replaceChildren();clearTimeout(expiry)
+   expiry=setTimeout(()=>{sessionStorage.removeItem(authKey);clearInbox();ownerControl('Session expired.')},Math.max(0,session.expires_at*1000-Date.now()))
    ownerControl();if(code||current==='Notes')show('Notes')
  }catch{if(v===version){clearInbox();if(!session)show('Settings');ownerControl('Inbox access unavailable.')}}
 }
@@ -77,10 +91,11 @@ function inbox(){
  if(!letters.length)side.append('No messages yet.')
  for(const item of letters){
    let b=document.createElement('button');side.append(b)
-   function label(){b.textContent=(item.seen?'':'● ')+(item.name||'Anonymous')+' · '+item.message.slice(0,32)}
+   const sent=new Date(item.created_at).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})
+   function label(){b.textContent=(item.seen?'':'● ')+(item.name||'Anonymous')+' · '+item.message.slice(0,32);const stamp=document.createElement('small');stamp.textContent=sent;stamp.style.display='block';b.append(stamp)}
    label();b.onclick=async()=>{
-     r.classList.add('active');r.innerHTML='<button>‹ Inbox</button><h2>'+esc(item.name||'Anonymous')+'</h2><small>'+new Date(item.created_at).toLocaleString()+' '+esc(item.email)+'</small><hr>'+esc(item.message)
-     r.firstChild.onclick=()=>r.classList.remove('active')
+     const pos=side.scrollTop;r.classList.add('active');r.innerHTML='<button>‹ Inbox</button><h2>'+esc(item.name||'Anonymous')+'</h2><small>'+sent+' '+esc(item.email)+'</small><hr>'+esc(item.message)
+     r.firstChild.onclick=()=>{r.classList.remove('active');side.scrollTop=pos}
      if(!item.seen)try{await request('PATCH',{id:item.id},session.access_token);item.seen=true;label()}catch{clearInbox()}
    }
  }
@@ -89,7 +104,7 @@ if(endpoint){
  const query=new URLSearchParams(location.search)
  if(query.has('error')){history.replaceState({},'',location.pathname);show('Settings');ownerControl('Sign-in was cancelled.')}
  else if(query.has('code'))loadInbox()
- else try{if(Object.keys(sessionStorage).some(k=>k.startsWith('sb-')))loadInbox()}catch{}
- addEventListener('pagehide',()=>{if(session)clearInbox()})
- addEventListener('pageshow',e=>{if(e.persisted)loadInbox()})
+ else try{if(sessionStorage.getItem(authKey))loadInbox()}catch{}
+ addEventListener('pagehide',()=>{if(session){clearInbox();ownerControl()}else version++})
+ addEventListener('pageshow',e=>{if(e.persisted&&sessionStorage.getItem(authKey))loadInbox()})
 }

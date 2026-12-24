@@ -4,7 +4,7 @@ const B=(a,label,aria='',cls='')=>'<button class="'+cls+'" data-do="'+esc(a)+'" 
 const link=(url,text)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+text+'</a>'
 const opts=(k,value)=>{try{if(value!=null)localStorage.setItem(k,JSON.stringify(value));return JSON.parse(localStorage.getItem(k))}catch{return null}}
 const prefs=opts('desktop')||{motion:!matchMedia('(prefers-reduced-motion:reduce)').matches,stickers:true,list:false,large:false}
-const mobile=()=>innerWidth<=640
+const mobile=()=>innerWidth<=640||matchMedia('(pointer:coarse) and (max-height:600px)').matches
 let current='Finder',lastFocus,trail=['Desktop'],index=0,where='Desktop',month=new Date(),file,front,sw=0,since=0,end=0
 const panes={}
 for(let n of apps){
@@ -47,19 +47,19 @@ if(win.hidden)lastFocus=document.activeElement
 pop.hidden=true;win.hidden=false;current=app;win.dataset.app=app;menuBar()
 for(let n of apps)panes[n].hidden=n!==app
 let button=dock.children[apps.indexOf(app)];button.classList.add('live');button.classList.remove('ring')
-if(prefs.motion&&!restore)button.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:290})
-$('#title').textContent=app;$('#tools').innerHTML=''
+if(prefs.motion&&!restore&&(entering||app!==front))button.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:290})
+front=app;$('#title').textContent=app;$('#tools').innerHTML=''
 if(app==='Finder')finder()
 if(app==='Preview')preview()
 if(app==='Calendar')calendar()
-if(app==='Calculator'&&!panes[app].innerHTML)calculator()
+if(app==='Calculator'&&!panes[app].innerHTML){calculator();panes.Calculator.tabIndex=-1}
 if(app==='Settings')settings()
 if(app==='Notes')notesView()
 if(app==='Clock'&&!panes[app].innerHTML)clockView()
 if(entering&&prefs.motion){
  flight=restore?genie(button,true):win.animate([{transform:'scale(.965)',transformOrigin:'center',opacity:0},{transform:'scale(1)',transformOrigin:'center',opacity:1}],{duration:180,easing:'ease-out'})
 }
-tickClock();if(!win.contains(document.activeElement))$('.traffic button').focus({preventScroll:true})
+tickClock();if(!win.contains(document.activeElement))(app==='Finder'?$('#content'):app==='Calculator'?panes.Calculator:$('.traffic button')).focus({preventScroll:true})
 }
 function hide(close){
 if(win.hidden||win.inert)return
@@ -80,12 +80,21 @@ show('Finder')
 function item(name,action='go:'+name,svg=folder(name)){return B(action,svg+'<span>'+name+'</span>','','item')}
 const group=content=>'<div class="items '+(prefs.list?'list':'')+'">'+content+'</div>'
 const paperIcon='<b class="paper">PDF</b>'
-const about='<article><small>ABOUT ME</small><h1>Qiance Tang</h1><p>'+bio+'</p><p>I received my MS in Computer Science from New York University. I’ve been admitted to a PhD program in Computer Science and Technology.</p><a href="mailto:'+mail+'">'+mail+'</a></article>'
+const about='<article class="profile"><div><img src="assets/qiance.png" alt="Qiance Tang" width="132" height="132"><div><small>ABOUT ME</small><h1>Qiance Tang</h1><a href="mailto:'+mail+'">'+mail+'</a></div></div><p>'+bio+'</p><p>I received my MS in Computer Science from New York University. I’ve been admitted to a PhD program in Computer Science and Technology.</p></article>'
 function detail(w){return '<article><small>'+w[1]+'</small><h2>'+w[2]+'</h2><p class="authors">'+w[3].replace('Qiance Tang','<b>Qiance Tang</b>')+'</p><div class="buttons">'+B('paper:'+w[0],'Paper '+icon('open'),'','primary')+[w[7]?.includes('doi.org')?'Publisher':'Project Page','Dataset','Code'].map((s,i)=>w[7+i]?link(w[7+i],s):'').join('')+'</div><p>'+w[4]+'</p><h3>My contribution</h3><p>'+w[5]+'</p></article>'}
+function experienceView(){
+ const jump=Object.entries(experience).map(([name,rows])=>B('jump:'+name,name+' <span>'+rows.length+'</span>')).join('')
+ const sections=Object.entries(experience).map(([name,rows])=>'<section id="'+name+'"><small>'+name.toUpperCase()+'</small>'+rows.map(([title,date,place,summary])=>{
+  const paper=work.find(w=>w[0]===title)
+  const more=paper?B('go:'+title,paper[1]+' →','View '+title+' publication'):''
+  return '<div class="entry"><div><h2>'+title+'</h2><span>'+date+'</span></div><div class="meta">'+place+more+'</div><p>'+(summary||paper[5])+'</p></div>'
+ }).join('')+'</section>').join('')
+ return '<article class="experience"><nav aria-label="Jump to experience">'+jump+'</nav>'+sections+'</article>'
+}
 let lastPage='',savedScroll={}
 function finder(){
 let body='',w=work.find(a=>a[0]===where)
-if($('#content'))savedScroll[lastPage]=$('#content').scrollTop
+if($('#content')?.clientHeight)savedScroll[lastPage]=$('#content').scrollTop
 lastPage=where
 $('#title').textContent=where
 $('#tools').innerHTML=B('back',icon('back'),'Back')+B('next',icon('forward'),'Forward')+B('layout',icon(prefs.list?'grid':'list'),'Switch view')+B('search',icon('search'),'Find a paper')
@@ -93,13 +102,16 @@ $('#tools').children[0].disabled=!index;$('#tools').children[1].disabled=index>=
 if(where==='Desktop')body=group(roots.map(n=>item(n)).join(''))
 if(where===roots[0])body=about+group(item('Education')+item('Research Experience'))
 if(where==='Education')body='<article>'+education.map(([u,d,y])=>'<h2>'+u+'</h2><p>'+d+'<br>'+y+'</p>').join('')+'</article>'
-if(where==='Research Experience')body='<article><small>ONGOING</small><h2>World Action Models</h2><p>'+wam+'</p>'+B('go:'+roots[2],'View publications →','','primary')+'</article>'
+if(where==='Research Experience')body=experienceView()
 if(where===roots[1])body=group(item('Qiance Tang CV.pdf','paper:CV',paperIcon))
 if(where===roots[2])body=group(work.map(a=>item(a[0])).join(''))
 if(w)body=detail(w)
 let parent=w?roots[2]:['Education','Research Experience'].includes(where)?roots[0]:where
 panes.Finder.innerHTML='<aside><small>Favorites</small>'+['Desktop',...roots].map(n=>B('go:'+n,icon('folder')+n,'',n===parent?'selected':'')).join('')+'<small>Contact</small>'+B('app:Notes',icon('mail')+'Leave a note')+'</aside><div id="content">'+body+'</div>'
 $('#content').scrollTop=savedScroll[where]||0
+$('#content').tabIndex=0
+$('#content').setAttribute('aria-label',where)
+$('#tools').children[2].hidden=!$('#content .items')
 }
 function openPDF(n){
 let url=n==='CV'?cv:work.find(a=>a[0]===n)[6]
@@ -177,6 +189,7 @@ let same=pop.dataset.menu===n&&!pop.hidden;pop.hidden=true;pop.className='';pop.
 if(a==='menu'){if(!same){pop.dataset.menu=n;menu(n,el)}return}
 switch(a){
 case 'go':go(n);break
+case 'jump':document.getElementById(n).scrollIntoView({block:'start'});break
 case 'app':show(n);break
 case 'search':search();break
 case 'help':popup(bar.children[0],'<h3>Explore the desktop</h3><p>Open a folder or search for a paper. Use the Dock to switch apps. Write to Qiance in Notes.</p><p>Move the pointer or tap a hillside to guide the cow. Look for daisies and tufts of grass.</p>');break
@@ -196,7 +209,8 @@ case 'cancel':end=0;$('#timer').textContent='';break
 document.onkeydown=e=>{
 if(e.key==='Escape'){if(!pop.hidden)pop.hidden=true;else hide(false)}
 if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();search()}
-if(current==='Calculator'&&!win.hidden&&pop.hidden&&/^(\d|[+./*=\-]|Enter|Backspace)$/.test(e.key))calc(({'/':'÷','-':'−','*':'×',Enter:'=',Backspace:'AC'})[e.key]||e.key)
+if(e.key==='Enter'&&document.activeElement.closest('button'))return
+if(current==='Calculator'&&!win.hidden&&pop.hidden&&/^(\d|[+./*=\-]|Enter|Backspace)$/.test(e.key)){e.preventDefault();calc(({'/':'÷','-':'−','*':'×',Enter:'=',Backspace:'AC'})[e.key]||e.key)}
 }
 $('#titlebar').onpointerdown=e=>{
 if(flight?.playState==='running'||mobile()||win.classList.contains('max')||e.target.closest('button,a'))return
@@ -206,6 +220,6 @@ win.style.margin='0';win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWid
 win.style.top=Math.max(34,Math.min(innerHeight-win.offsetHeight-5,p.clientY-dy))+'px'
 };h.onlostpointercapture=()=>h.onpointermove=null
 }
-addEventListener('resize',()=>{normalStyle='';win.removeAttribute('style')})
+addEventListener('resize',()=>{tickClock();normalStyle='';win.removeAttribute('style')})
 $('#titlebar').ondblclick=e=>{if(!e.target.closest('button,a'))zoom()}
 applyPrefs();menuBar();setInterval(tickClock,500)

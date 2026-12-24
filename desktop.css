@@ -24,7 +24,7 @@ svg.appicon:not([width]){--a:clamp(34px,10vw,58px);width:var(--a);height:var(--a
 #win[data-app].max{inset:34px 0 100px;width:100%;height:calc(100% - 134px);border-radius:9px}
 #titlebar{height:52px;flex:none;background:linear-gradient(#fff,#eeeef0);border-bottom:1px solid #0002;display:flex;align-items:center;padding:0 15px;gap:16px;touch-action:none}
 .traffic,#tools,.buttons{display:flex;align-items:center;gap:8px}
-.traffic button{padding:0;width:13px;height:13px;line-height:10px;font-weight:bold;background:#ff5e56;color:transparent;box-shadow:inset 0 0 0 1px #0001}
+.traffic button{padding:0;width:13px;height:13px;line-height:10px;font-weight:bold;border-radius:50%;background:#ff5e56;color:transparent;box-shadow:inset 0 0 0 1px #0001}
 .traffic button:nth-child(2){background:#ffbd30}.traffic button:last-child{background:#28c841}.traffic:hover button{color:#0009}#title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 #tools{gap:2px;white-space:nowrap}a{color:#0968c9;text-decoration:none}a:hover{text-decoration:underline}
 #panes{flex:1;min-height:0}.pane{overflow:auto;height:100%;padding:24px;background:#fff;text-align:center}
@@ -47,7 +47,7 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
 #Calculator{background:#26262c;color:#fff}output{display:block;text-align:right;font-size:32px;overflow:auto;margin:0 0 15px;user-select:text}#Calculator div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#Calculator div button{background:#57575f;border-radius:30px;height:52px;font-size:21px}#Calculator div button:nth-child(4n),#Calculator div button:last-child{background:#ff9f09}#Calculator div button:nth-child(17){grid-column:span 2}
 #Notes{background:#fffef9}#Notes form{display:flex;flex-direction:column;padding:7% 9%;width:100%;gap:14px;overflow:auto}#Notes input{width:50%;background:transparent}#Notes textarea{flex:1;min-height:130px;resize:none;font:17px/28px Georgia;border:none;background:repeating-linear-gradient(transparent 0 27px,#edece1 27px 28px);padding:0}
 #Notes .primary{background:#ffca32;color:#352b1e;margin-left:auto}#Notes small,#auth{color:#655e4e;line-height:1.5}#Notes aside{width:33%;background:#eeeae0}#Notes aside button{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#Notes .reader{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.5}
-@media(max-width:640px){
+@media(max-width:640px),(pointer:coarse) and (max-height:600px){
 #bar{height:36px;padding:0 7px;font-size:13px}#bar .wide{display:none}#bar button{padding:5px}
 #folders{top:60px;left:4px;right:4px;flex-direction:row;justify-content:space-evenly;gap:0}
 #folders button{font-size:12px;width:32%}svg.folder:not([width]){width:min(60px,17vw)}.large #folders .folder{width:70px}
@@ -55,5 +55,45 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
 #win,#win[data-app].max,#win[data-app]{inset:37px 0 82px;width:calc(100% - 10px);height:calc(100% - 121px);resize:none;min-height:0}#titlebar{padding:0 10px;gap:9px;font-size:13px}#tools button{padding:6px 4px}.traffic{gap:7px}.traffic button{width:16px;height:16px;border-radius:50%}
 #Finder aside{display:none}#content{padding:13px}.item{width:30%;font-size:12px}#Notes form{padding:20px 16px}#Notes .reader{padding:16px}#Notes aside{width:100%}#Notes input{font-size:16px}#bar time{font-size:12px}#Notes:has(.reader.active) aside,#Notes .reader:not(.active){display:none}
 }
-@media(max-height:600px){#dock{bottom:4px;padding:4px 6px 10px}svg.appicon:not([width]){width:34px;height:34px}#win,#win[data-app],#win[data-app].max{inset:34px 0 62px;height:calc(100% - 100px)}#folders{gap:1px;top:36px}#folders svg.folder{width:48px}}
+@media(max-height:600px){#dock{bottom:4px;padding:4px 6px 10px}svg.appicon:not([width]){width:34px;height:34px}#win,#win[data-app],#win[data-app].max{inset:34px 0 62px;height:calc(100% - 100px)}#folders{gap:1px;top:36px}#folders svg.folder:not([width]){width:48px}}
 .still *{transition:none!important}noscript{position:fixed;background:white;inset:20% 10%;padding:40px}
+#content:has(.experience){padding-top:0}
+.experience{padding-top:0;color:#303640;font-size:15px}
+.experience nav{position:sticky;top:0;display:flex;gap:20px;background:white;border-bottom:1px solid #dee2e8;padding:13px 0 12px;z-index:1}
+.experience button{color:#0968c9;padding:2px 0;font-size:14px;font-weight:550}
+.experience nav span{color:#687384;font-size:12px}
+.experience section{scroll-margin-top:52px;padding:22px 0 0}
+.experience small{font-size:11px;letter-spacing:1.1px;color:#657182;margin-bottom:12px}
+.entry+.entry{border-top:1px solid #e8eaee;padding-top:16px}
+.entry>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.entry h2{font-size:20px;margin:0 auto 0 0;color:#1e2229}
+.entry span,.meta{font-size:13px;color:#56616f}
+#Research .entry:first-of-type span{color:#0968c9}
+.meta{margin-top:3px}
+.meta:empty{display:none}
+.meta button{font-size:13px}
+.entry p{margin:6px 0 16px}
+@media(max-width:740px){.experience{padding:0 3px 14px}.experience nav{gap:12px;justify-content:space-between}.experience nav button{font-size:13px}.entry h2{font-size:18px}.entry>div{gap:3px 8px}}
+
+.profile{padding-bottom:8px}
+.profile>div{display:flex;align-items:center;gap:clamp(14px,2vw,28px);margin-bottom:20px}
+.profile img{width:clamp(88px,12vw,132px);height:auto;border-radius:50%;box-shadow:0 1px 5px #14284722}
+.profile h1{font-size:clamp(23px,4vw,34px);margin-bottom:4px;line-height:1.15}
+.profile small{margin:0 0 6px;font-size:12px;letter-spacing:.8px}
+.profile a{font-size:15px}
+#content:focus{outline:none}
+#content:focus-visible{box-shadow:inset 0 0 0 2px #087af350}
+#popup{max-height:calc(100dvh - 50px);overflow:auto}
+#popup.spot{max-height:75dvh}
+@media(max-width:740px){#bar .wide{display:none}#content:has(.profile){padding-top:16px}.profile{padding-inline:4px}.profile img{width:clamp(78px,24vw,108px)}.profile a{font-size:14px}}
+@media(max-width:640px),(pointer:coarse) and (max-height:600px){
+ #titlebar{padding-inline:10px;gap:7px}
+ #bar{padding-inline:max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right))}
+ .traffic button{position:relative}.traffic button:before{content:"";position:absolute;inset:-8px -3px}
+ .traffic button:last-child{display:none}
+ #tools button{padding:10px 6px}
+ #win:is([data-app=Calendar],[data-app=Clock],[data-app=Settings]){width:calc(100% - 10px)}
+ #win[data-app=Calculator]{width:min(340px,100% - 10px)}
+}
+@media(max-height:600px){#Notes form{padding:16px}#folders{right:10px}#stickers img{height:min(100px,24vh)}}
+@media(max-width:360px){#title{font-size:12px}#tools button{padding-inline:4px}#Notes .buttons:last-child{gap:0}#Notes form button{font-size:13px;padding:10px}}

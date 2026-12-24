@@ -8,4 +8,24 @@ const work=[
 ]
 const bio='I study how machines learn from what people see and do. My work connects first-person video understanding, gaze-aware perception for augmented reality, and action learning for robots.'
 const education=[['Doctoral Studies','PhD in Computer Science and Technology, AI track','Admitted'],['New York University','MS in Computer Science, Artificial Intelligence track','September 2024 – May 2026'],['Baylor University','BS in Applied Mathematics, minor in Business Administration','September 2018 – May 2022']]
-const wam='I built a TinyDiT-based robot policy to study how conditioning during visual pretraining and post-training affects action learning. I’m testing whether learned queries can reduce the number of conditioning tokens while preserving robustness to perturbations.'
+const wam='I built a TinyDiT robot policy to study how visual pretraining shapes action learning. I’m testing whether learned queries can use fewer visual tokens while keeping the policy robust to disturbances.'
+const experience={
+ Research:[
+  ['World Action Models','Ongoing','',wam],
+  ['SAIL','Nov 2025 – Mar 2026','New York University','I worked on a training-free method for generating video from a single image. We used key frames to guide the order of actions and keep the subject consistent across clips.'],
+  ['UTOPI','Sep – Nov 2025','New York University'],
+  ['EgoEverything','May – Sep 2025','New York University'],
+  ['FoSAM','Jan – May 2025','New York University'],
+  ['Spatial Reasoning','Jan – May 2025','New York University'],
+  ['Diffusion Models','Aug – Dec 2024','New York University'],
+  ['Algorithms for Large Matrices','Jan – May 2022','Baylor University','I used MATLAB to study how iterative solvers can find vectors in the null space of a large sparse matrix. Under Professor Ronald Morgan’s supervision, I adapted the solver to use MINRES.']
+ ],
+ Projects:[
+  ['Doctor Assistant','Sep – Dec 2024','New York University','I led a team that fine-tuned language models on medical question answering. We compared LoRA and QLoRA using ROUGE scores and human review.'],
+  ['AI Personal Assistant','Sep – Dec 2024','New York University','I led a team that built a Streamlit assistant combining object detection, image captioning and video understanding.'],
+  ['Joint Embedding Predictive Architecture (JEPA)','Sep – Dec 2024','New York University','I used vision transformers to predict the position of a ball. I added variance and covariance losses to prevent representation collapse and tuned the model with Hyperband.']
+ ],
+ Industry:[
+  ['Trax China (LenzTech)','Jul – Dec 2023','Assistant Algorithm Engineer','I evaluated image recognition and object detection models for retail monitoring, prepared training data and helped integrate the models into an existing system.']
+ ]
+}
