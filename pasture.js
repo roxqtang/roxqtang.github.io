@@ -1,5 +1,8 @@
 (()=>{
 const c=document.querySelector('#pasture'),ctx=c.getContext('2d'),sprite=new Image(),{sin,cos,PI,random,hypot}=Math
+const moo=$('#moo')
+let sound
+moo.onclick=()=>{sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})}
 sprite.src='assets/holstein.webp?v=6'
 const places=[[.12,.79],[.23,.665],[.365,.83],[.436,.61],[.636,.78],[.745,.62],[.88,.85],[.95,.716],[.062,.57],[.565,.675],[.186,.88,1],[.303,.742,1],[.535,.87,1],[.681,.68,1],[.836,.76,1]]
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x)),skyline=[.427,.43,.455,.47,.468,.461,.497,.51,.518,.47,.44,.433,.454,.481,.479,.457,.468];
@@ -18,7 +21,7 @@ target=[x,y]=limit(u*W,v*H)
 }
 resize();addEventListener('resize',resize)
 function aim(e){
-if(!win.hidden||e.target.closest('nav,header,section,#popup')||e.pointerType==='touch'&&e.type!=='pointerup')return
+if(!win.hidden||e.target===moo||e.target.closest('nav,header,section,#popup')||e.pointerType==='touch'&&e.type!=='pointerup')return
 if(auto){auto=false;pause=0}
 const hit=fields.find(o=>o.until<performance.now()&&hypot(e.clientX-o.x,e.clientY-o.y+11*scale(o))<16*scale(o))
 target=hit?[hit.x,hit.y]:limit(e.clientX,e.clientY)
@@ -73,6 +76,7 @@ let k=moving?Math.floor(frame):14
 if(eat){let elapsed=(t-eat)/1000;k=14+clamp(Math.floor(Math.min(elapsed,2.3-elapsed)*17),0,7);if(k===21)k+=Math.floor((1+sin(elapsed*16))*1.1);if(elapsed>=2.3)eat=0}
 // Screen Y increases toward the viewer. The rendered yaw rows turn away.
 const facing=(16-Math.round(angle/PI*8)%16)%16,w=size*216/132
+moo.style.transform=`translate(${x}px,${y}px) scale(${Math.max(.44,size*(.45+.91*Math.abs(cos(angle)))/100)},${Math.max(.63,size/100)}) translate(-50%,-100%)`
 const draw=()=>ctx.drawImage(sprite,k*216,facing*132,216,132,x-w/2,y-.872*size,w,size)
 ctx.save();ctx.translate(x,y);ctx.filter='blur(2px)'
 ellipse(-size*.07,0,size*(.21+.36*Math.abs(cos(angle))),size*.062,'#14260899')

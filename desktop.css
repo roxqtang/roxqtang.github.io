@@ -1,9 +1,16 @@
-*{box-sizing:border-box}body{margin:0;background:#074794 url(assets/meadow.webp) center/max(100vw,177.87234vh) 100vh fixed;color:#20232a;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none}main,#pasture,#stickers{position:fixed;inset:0}#pasture,#stickers{pointer-events:none}
+*{box-sizing:border-box}
+body{margin:0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 940' preserveAspectRatio='none'><linearGradient id='d' x1='.55' x2='.46' y2='1'><stop stop-color='%23217be0'/><stop offset='.55' stop-color='%2352b3f8'/><stop offset='1' stop-color='%23ace5ff'/></linearGradient><path transform='translate(0 1.6)' fill='url(%23d)' d='M0 -2V400Q57 396 114 400Q116 401 118 402Q164.5 407 211 422Q219 422 227 424Q317 421 407 442Q477 437 547 431Q583 431 619 434Q666.5 441 714 466Q725.5 470 737 476Q754 471 771 470Q815 452 859 466Q873.5 468 888 474Q897.5 475 907 480Q911 480 915 480Q942.5 468 970 456Q1042.5 418 1115 410Q1144.5 402 1174 401Q1214 400 1254 408Q1316.5 424 1379 446Q1395.5 446 1412 447Q1457.5 440 1503 442Q1532.5 434 1562 428Q1581.5 426 1601 425Q1636 426 1671 434H1672V-2Z'/></svg>") center fixed, #52b3f8 url(assets/meadow.webp) center fixed;background-size:max(100vw,177.87234vh) 100vh;color:#20232a;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none}
+main,#pasture,#stickers{position:fixed;inset:0}#pasture,#stickers{pointer-events:none}
 #pasture{width:100%;height:100%}
+#airship{position:absolute;left:16%;top:15%;width:clamp(155px,min(23vw,36vh),370px);pointer-events:none;rotate:-3deg}
+body:not(.still) #airship{animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(7vw,-1.4vh) rotate(2deg)}}
+#moo{position:absolute;inset:0 auto auto 0;width:100px;height:70px;transform-origin:0 0}
+#moo:not([style]),main:has(#win:not([hidden])) #moo{display:none}
 button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:6px 9px;border-radius:7px}button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{filter:brightness(.85)}svg:not([width]){width:18px;height:18px;vertical-align:middle;flex-shrink:0}[hidden]{display:none!important}
-#bar{position:relative;height:32px;padding:0 13px;display:flex;align-items:center;color:#fff;background:#00173745;backdrop-filter:blur(20px);font-size:14px;font-weight:500;letter-spacing:.1px}#bar i{flex:1}#bar button{padding:4px 10px;white-space:nowrap}#bar button:hover{background:#fff3}#bar .appname{font-weight:650}#bar button:first-child svg{width:20px;height:21px}time{white-space:pre}
+#bar{position:relative;height:32px;padding:0 13px;display:flex;align-items:center;color:#fff;background:#002b64a6;backdrop-filter:blur(20px);font-size:14px;font-weight:500;letter-spacing:.1px}#bar i{flex:1}#bar button{padding:4px 10px;white-space:nowrap}#bar button:hover{background:#fff3}#bar .appname{font-weight:650}#bar button:first-child svg{width:20px;height:21px}time{white-space:pre}
 #folders{position:absolute;right:20px;top:55px;display:flex;flex-direction:column;gap:14px}#folders button,.item{display:flex;align-items:center;flex-direction:column;gap:6px;width:116px;padding:6px 3px;font-size:13.5px;font-weight:600;line-height:1.23}
-#folders button{color:white;text-shadow:0 1px 3px #0009,0 0 6px #0004}
+#folders button{color:white;text-shadow:0 1px 3px #002545e0,0 0 6px #003b6780}
 #folders button:hover,#folders button:focus-visible{background:#dceaff30;box-shadow:inset 0 0 0 1px #fff5}
 svg.folder:not([width]){width:72px;height:auto;filter:drop-shadow(0 3px 3px #001b4244)}
 .large #folders .folder{width:88px}
@@ -49,6 +56,7 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
 #Notes .primary{background:#ffca32;color:#352b1e;margin-left:auto}#Notes small,#auth{color:#655e4e;line-height:1.5}#Notes aside{width:33%;background:#eeeae0}#Notes aside button{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#Notes .reader{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.5}
 @media(max-width:640px),(pointer:coarse) and (max-height:600px){
 #bar{height:36px;padding:0 7px;font-size:13px}#bar .wide{display:none}#bar button{padding:5px}
+#airship{left:23%;top:31%;width:min(47vw,27vh)}
 #folders{top:60px;left:4px;right:4px;flex-direction:row;justify-content:space-evenly;gap:0}
 #folders button{font-size:12px;width:32%}svg.folder:not([width]){width:min(60px,17vw)}.large #folders .folder{width:70px}
 #dock{padding:6px 4px 11px;border-radius:19px}#dock button{padding:0 1.4vw}
@@ -95,5 +103,6 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
  #win:is([data-app=Calendar],[data-app=Clock],[data-app=Settings]){width:calc(100% - 10px)}
  #win[data-app=Calculator]{width:min(340px,100% - 10px)}
 }
+@media(max-height:480px) and (pointer:coarse),(max-height:480px) and (max-width:640px){#airship{top:15%;left:2%;width:min(24vw,52vh)}#folders{left:31%}}
 @media(max-height:600px){#Notes form{padding:16px}#folders{right:10px}#stickers img{height:min(100px,24vh)}}
 @media(max-width:360px){#title{font-size:12px}#tools button{padding-inline:4px}#Notes .buttons:last-child{gap:0}#Notes form button{font-size:13px;padding:10px}}

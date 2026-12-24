@@ -3,13 +3,52 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Qiance Tang · Research Desktop</title>
 <meta name="description" content="Qiance Tang's academic homepage. Egocentric video understanding, augmented reality and robot learning.">
-<meta name="theme-color" content="#063b82"><link rel="icon" href="assets/icon.svg">
+<meta name="theme-color" content="#1766b8"><link rel="icon" href="assets/icon.svg">
+<link rel="preload" as="image" href="assets/meadow.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/holstein.webp?v=6">
-<link rel="stylesheet" href="desktop.css?v=6">
-<script defer src="icons.js"></script><script defer src="research.js?v=6"></script><script defer src="desktop.js?v=6"></script><script defer src="notes.js?v=6"></script><script defer src="pasture.js?v=6"></script>
+<link rel="stylesheet" href="desktop.css?v=7">
+<script defer src="icons.js"></script><script defer src="research.js?v=6"></script><script defer src="desktop.js?v=6"></script><script defer src="notes.js?v=6"></script><script defer src="pasture.js?v=7"></script>
 </head><body>
 <main aria-label="Qiance Tang’s desktop">
+<svg id="airship" role="img" aria-label="Qiance Tang" width="285" viewBox="0 0 640 230">
+<defs>
+ <linearGradient id="h" x2="0" y2="1">
+  <stop stop-color="#fdfdff"/><stop offset=".22" stop-color="#fffef3"/><stop offset=".45" stop-color="#f5f3e9"/><stop offset=".65" stop-color="#d8dcdc"/><stop offset=".85" stop-color="#a3b1bd"/><stop offset="1" stop-color="#748ea1"/>
+ </linearGradient>
+ <linearGradient id="b" x2=".25" y2="1">
+  <stop stop-color="#426991"/><stop offset=".55" stop-color="#153961"/><stop offset="1" stop-color="#081d37"/>
+ </linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffcd5c"/><stop offset="1" stop-color="#e58916"/></linearGradient>
+ <radialGradient id="s" cx=".69" cy=".37" r=".72">
+  <stop offset=".54" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#284769" stop-opacity=".5"/>
+ </radialGradient>
+ <path id="hull" d="M20 103C94 82 199 4 410 4C556 4 633 50 633 101S552 196 408 196C217 196 80 122 20 112Z"/>
+ <clipPath id="t"><use href="#hull"/></clipPath>
+</defs>
+<path fill="url(#b)" d="M148 85L85 14Q82 9 75 9H24L41 105 22 198H78L148 131"/>
+<path fill="url(#gold)" d="M38 89L31 50H117L139 76ZM35 136L29 164H116L136 143Z"/>
+<path fill="#fff8" d="M37 88L25 12 41 86 28 184Z"/>
+<use href="#hull" fill="url(#h)"/><use href="#hull" fill="url(#s)"/>
+<g clip-path="url(#t)">
+ <path d="M11 102Q129 40 224 15Q179 37 159 64Q110 86 68 115Z" fill="url(#b)"/>
+ <path d="M624 76Q643 99 623 127L618 125Q635 100 619 78Z" fill="#c4b591"/>
+ <path d="M8 107Q131 140 407 146Q591 148 639 101V210H23Z" fill="url(#b)"/>
+ <path d="M8 106Q156 133 408 136Q579 137 641 100L633 110Q570 148 408 146Q188 144 8 106" fill="url(#gold)"/>
+ <path fill="none" stroke="#284665" opacity=".11" stroke-width="1.6" d="M173 27Q106 103 174 179M261 7Q206 104 261 193M359 0Q337 103 359 203M455 0Q466 103 455 199M542 15Q594 110 539 193M596 40Q645 103 594 168"/>
+ <path d="M167 61Q394 -12 570 50Q380 13 167 61" fill="#fff" opacity=".8"/>
+</g>
+<text x="378" y="110" textLength="355" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Georgia,serif" font-size="61" letter-spacing="-2" font-weight="bold" fill="#122e52">Qiance Tang</text>
+<path d="M6 113Q9 106 105 91L149 97Q129 105 6 113" fill="url(#b)"/>
+<path d="M7 112L104 91 149 97Z" fill="#8298ad"/>
+<path d="M352 189Q427 201 491 188L477 214Q473 222 446 222H389L364 209Z" fill="url(#h)"/>
+<path d="M392 200H479L473 211H392Z" fill="#102d4b"/>
+<path d="M406 199V213M420 199V213M434 199V213M448 199V213M462 199V213" stroke="#ccd7db" stroke-width="3"/>
+<path d="M381 217H471Q464 224 441 224H393Z" fill="#19385a"/>
+<ellipse cx="340" cy="202" rx="3" ry="23" fill="#283a45" opacity=".54"/>
+<path d="M338 203Q357 191 378 199L371 210Q350 211 338 203" fill="url(#b)"/>
+</svg>
 <canvas id="pasture" aria-hidden="true"></canvas>
+<button id="moo" title="Hear the cow" aria-label="Play the moo box"></button>
 <div id="stickers" aria-hidden="true"></div>
 <header id="bar"></header><nav id="folders" aria-label="Academic folders"></nav>
 <section id="win" aria-label="Application" hidden><div id="titlebar"><div class="traffic"><button data-do="close" aria-label="Close">×</button><button data-do="min" aria-label="Minimize">−</button><button data-do="zoom" aria-label="Zoom">+</button></div><strong id="title"></strong><span id="tools"></span></div><div id="panes"></div></section>
