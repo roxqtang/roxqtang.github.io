@@ -80,7 +80,7 @@ show('Finder')
 function item(name,action='go:'+name,svg=folder(name)){return B(action,svg+'<span>'+name+'</span>','','item')}
 const group=content=>'<div class="items '+(prefs.list?'list':'')+'">'+content+'</div>'
 const paperIcon='<b class="paper">PDF</b>'
-const about='<article class="profile"><div><img src="assets/qiance.png" alt="Qiance Tang" width="132" height="132"><div><small>ABOUT ME</small><h1>Qiance Tang</h1><a href="mailto:'+mail+'">'+mail+'</a></div></div><p>'+bio+'</p><p>I received my MS in Computer Science from New York University. I’ve been admitted to a PhD program in Computer Science and Technology.</p></article>'
+const about='<article class="profile"><div><img src="assets/qiance.png?v=2" alt="Qiance Tang" width="132" height="132"><div><small>ABOUT ME</small><h1>Qiance Tang</h1><a href="mailto:'+mail+'">'+mail+'</a></div></div><p>'+bio+'</p><p>I received my MS in Computer Science from New York University. I’ve been admitted to a PhD program in Computer Science and Technology.</p></article>'
 function detail(w){return '<article><small>'+w[1]+'</small><h2>'+w[2]+'</h2><p class="authors">'+w[3].replace('Qiance Tang','<b>Qiance Tang</b>')+'</p><div class="buttons">'+B('paper:'+w[0],'Paper '+icon('open'),'','primary')+[w[7]?.includes('doi.org')?'Publisher':'Project Page','Dataset','Code'].map((s,i)=>w[7+i]?link(w[7+i],s):'').join('')+'</div><p>'+w[4]+'</p><h3>My contribution</h3><p>'+w[5]+'</p></article>'}
 function experienceView(){
  const jump=Object.entries(experience).map(([name,rows])=>B('jump:'+name,name+' <span>'+rows.length+'</span>')).join('')

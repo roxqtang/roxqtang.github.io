@@ -4,7 +4,10 @@ const moo=$('#moo')
 let sound
 moo.onclick=()=>{sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})}
 sprite.src='assets/holstein.webp?v=6'
-const places=[[.12,.79],[.23,.665],[.365,.83],[.436,.61],[.636,.78],[.745,.62],[.88,.85],[.95,.716],[.062,.57],[.565,.675],[.186,.88,1],[.303,.742,1],[.535,.87,1],[.681,.68,1],[.836,.76,1]]
+// Flower beds use ground position, stem height and variety. Grass has no flower head.
+const places=[[.115,.799,19,1],[.23,.665,31,2],[.365,.83,23,0],[.436,.61,15,1],[.636,.78,34,3],[.745,.62,20,1],[.88,.87,27,2],[.946,.714,15,0],[.062,.57,26,3],[.565,.675,18,0],
+[.186,.88],[.303,.742],[.535,.87],[.681,.68],[.836,.76]]
+const blooms=[[11,1.4,'#fffdf1','#e89712'],[6,2.8,'#ffcf32','#ae5c12'],[5,3.5,'#ff5842','#44272a'],[7,1.9,'#c6b1ff','#ffdf77']]
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x)),skyline=[.427,.43,.455,.47,.468,.461,.497,.51,.518,.47,.44,.433,.454,.481,.479,.457,.468];
 let W,H,bg,tray,redraw=0,fields=[],x,y,angle=0,frame=0,eat=0,last=0,target,auto=false,pause=0,prev=-1
 function topAt(X){let s=clamp(((X-W/2)/bg+.5)*16,0,15.99),i=Math.floor(s);return H*(skyline[i]+(skyline[i+1]-skyline[i])*(s-i)+.033)}
@@ -16,14 +19,16 @@ let u=W?x/W:.49,v=H?y/H:.783
 W=innerWidth;H=innerHeight;bg=Math.max(W,H*1672/940)
 redraw=0;tray=dock.getBoundingClientRect();document.body.style.backgroundSize=bg+'px '+H+'px'
 const d=Math.min(devicePixelRatio,2);c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0)
-fields=places.flatMap(([u,v,g],i)=>{let [a,b]=limit(u*W,v*H);return W<640&&[0,3,6,7,10,12,13].includes(i)?[]:[{x:a,y:b,g,i,until:fields.find(f=>f.i===i)?.until||0}]})
+fields=places.flatMap(([u,v,h,type],i)=>{let [a,b]=limit(u*W,v*H);return W<640&&[0,3,6,7,10,12,13].includes(i)?[]:[{x:a,y:b,g:!h,h,type,i,until:fields.find(f=>f.i===i)?.until||0}]})
 target=[x,y]=limit(u*W,v*H)
 }
 resize();addEventListener('resize',resize)
 function aim(e){
 if(!win.hidden||e.target===moo||e.target.closest('nav,header,section,#popup')||e.pointerType==='touch'&&e.type!=='pointerup')return
 if(auto){auto=false;pause=0}
-const hit=fields.find(o=>o.until<performance.now()&&hypot(e.clientX-o.x,e.clientY-o.y+11*scale(o))<16*scale(o))
+const hit=fields.find(o=>{
+let s=scale(o),dy=(o.y-e.clientY)/s
+return o.until<performance.now()&&Math.abs(e.clientX-o.x)<18*s&&dy>-6&&dy<(o.h||19)+8})
 target=hit?[hit.x,hit.y]:limit(e.clientX,e.clientY)
 }
 addEventListener('pointermove',aim);addEventListener('pointerup',aim)
@@ -44,9 +49,19 @@ ellipse(5,0,14,2,'#122d145e');for(let j=-9;j<=9;j++){
 let a=j/9,dx=9*a,h=(o.g&&now>o.until?19:5)*(1+.29*sin(j*17+o.i)-.44*a*a),bend=dx*(.9+.5*sin(j*3))+3*sin(j+o.i)
 ctx.fillStyle=['#92b334','#567820','#bbd953','#486e17','#deec77'][(j+9)%5]
 ctx.beginPath();ctx.moveTo(dx-1,0);ctx.quadraticCurveTo(dx,-h*.7,dx+bend,-h);ctx.quadraticCurveTo(dx+2,-h*.55,dx+1,0);ctx.fill()}
-if(!o.g&&now>o.until)for(let k=0;k<3;k++){
-ctx.save();ctx.translate([1,-8,9][k],0);if(k)ctx.scale(.63,.63)
-ctx.fillStyle='#3b6725';ctx.fillRect(-.7,-15,1.4,15);ctx.translate(0,-14);ctx.rotate(o.i);for(let j=0;j<10;j++){ctx.rotate(.6283);ellipse(0,-4,1.39,3.17,o.i%3===1?'#ffe345':'#fffdf0')}ellipse(0,0,2.75,2.75,'#f5a113');ctx.restore()}
+if(o.h&&now>o.until){
+let [petals,width,color,center]=blooms[o.type]
+for(let k=0;k<(o.type===3?5:o.type===2?2:3);k++){
+let dx=[-9,10,0,6,-4][k]+2*sin(o.i+k),h=o.h*(k===o.i%2?1:.54+.21*cos(k*2+o.i))
+ctx.beginPath();ctx.moveTo(dx*.44,0);ctx.quadraticCurveTo(dx*.54,-h*.64,dx,-h)
+ctx.strokeStyle='#507528';ctx.lineWidth=1.45;ctx.stroke()
+ellipse(dx*.65+(k%2?2:-2),-h*.44,1.55,4,k%2?'#acc942':'#779726',k%2?.87:-.9)
+ctx.save();ctx.translate(dx,-h);ctx.rotate(.36*sin(o.i+k))
+let r=(h/o.h*.62+.42)*(o.type===3?.67:1)
+ctx.scale(r,r*(.78+.18*cos(k+o.i)))
+for(let j=0;j<petals;j++){ctx.rotate(2*PI/petals);ellipse(0,-4,width,3.5,color)}
+ellipse(0,0,2.55,2.5,center);ellipse(-.65,-.8,1.3,.91,'#fff8b070');ctx.restore()
+}}
 ctx.restore()
 }
 function tick(t){
