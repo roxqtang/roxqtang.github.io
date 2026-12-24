@@ -1,6 +1,6 @@
 const apps=['Finder','Preview','Calendar','Notes','Calculator','Settings','Clock'];
 const icons={
-cow:'<path fill="currentColor" stroke="none" d="M8 5Q4 4 5 1q2 3 7 3t7-3q1 3-3 4 4-1 8 1-1 5-6 4l-.8 5C21 20 18 22 12 22S3 20 6.8 15L6 10Q1 11 0 6q4-2 8-1Z"/>',
+cow:'<path fill="currentColor" stroke="none" d="M3 7Q1 6 1 3q5 5 8-1 1 3 0 4h10q4 0 4 4l1 8q-2-1-3-7l-1 4 1 6h-2l-2-6q-4 2-8 0l-1 6H6v-6l-1-3-3 2q-2 0-2-3Z"/>',
 wifi:'<path d="M2 8q10-8 20 0M5 12q7-6 14 0M8.5 15.5q3.5-3 7 0" stroke-width="2.5"/><circle cx="12" cy="19" r="1" fill="currentColor"/>',
 search:'<circle cx="10.6" cy="10.6" r="7.3"/><path d="m16 16 5 5"/>',
 control:'<rect x="3" y="3" width="18" height="7" rx="3.5"/><circle cx="7" cy="6.5" r="1"/><rect x="3" y="14" width="18" height="7" rx="3.5"/><circle cx="17" cy="17.5" r="1"/>',
