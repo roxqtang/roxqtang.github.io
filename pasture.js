@@ -93,8 +93,7 @@ if(eat){let elapsed=(t-eat)/1000;k=14+clamp(Math.floor(Math.min(elapsed,2.3-elap
 const facing=(16-Math.round(angle/PI*8)%16)%16,w=size*216/132
 moo.style.transform=`translate(${x}px,${y}px) scale(${Math.max(.44,size*(.45+.91*Math.abs(cos(angle)))/100)},${Math.max(.63,size/100)}) translate(-50%,-100%)`
 const draw=()=>ctx.drawImage(sprite,k*216,facing*132,216,132,x-w/2,y-.872*size,w,size)
-ctx.save();ctx.translate(x,y);ctx.filter='blur(2px)'
-ellipse(-size*.07,0,size*(.21+.36*Math.abs(cos(angle))),size*.062,'#14260899')
+ctx.save();ctx.translate(x,y)
 ctx.transform(1,0,-1.06,.16,0,0);ctx.translate(-x,-y)
 ctx.globalAlpha=.38;ctx.filter='brightness(0) blur(1.6px)';draw();ctx.restore()
 draw()
