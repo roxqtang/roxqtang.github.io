@@ -79,7 +79,11 @@ show('Finder')
 }
 function item(name,action='go:'+name,svg=folder(name)){return B(action,svg+'<span>'+name+'</span>','','item')}
 const group=content=>'<div class="items '+(prefs.list?'list':'')+'">'+content+'</div>'
-const paperIcon='<b class="paper">PDF</b>'
+const layoutButton=()=>B('layout',icon(prefs.list?'grid':'list'),'Switch view')
+function documentItem(n,project=false){
+const thumb='<span class="paper"><img alt="" src="assets/thumbs/'+n.toLowerCase().replaceAll(' ','-')+'.webp"></span>'
+return item(project?icon('folder')+n:(n==='Resume'?'Qiance Tang ':'')+n+'.pdf',(project?'go:':'paper:')+n,thumb)
+}
 const about='<article class="profile"><div><img src="assets/qiance.png?v=2" alt="Qiance Tang" width="132" height="132"><div><small>ABOUT ME</small><h1>Qiance Tang</h1><a href="mailto:'+mail+'">'+mail+'</a></div></div><p>'+bio+'</p><p>I received my MS in Computer Science from New York University. I’ve been admitted to a PhD program in Computer Science and Technology.</p></article>'
 function detail(w){return '<article><small>'+w[1]+'</small><h2>'+w[2]+'</h2><p class="authors">'+w[3].replace('Qiance Tang','<b>Qiance Tang</b>')+'</p><div class="buttons">'+B('paper:'+w[0],'Paper '+icon('open'),'','primary')+[w[7]?.includes('doi.org')?'Publisher':'Project Page','Dataset','Code'].map((s,i)=>w[7+i]?link(w[7+i],s):'').join('')+'</div><p>'+w[4]+'</p><h3>My contribution</h3><p>'+w[5]+'</p></article>'}
 function experienceView(){
@@ -97,14 +101,14 @@ let body='',w=work.find(a=>a[0]===where)
 if($('#content')?.clientHeight)savedScroll[lastPage]=$('#content').scrollTop
 lastPage=where
 $('#title').textContent=where
-$('#tools').innerHTML=B('back',icon('back'),'Back')+B('next',icon('forward'),'Forward')+B('layout',icon(prefs.list?'grid':'list'),'Switch view')+B('search',icon('search'),'Find a paper')
+$('#tools').innerHTML=B('back',icon('back'),'Back')+B('next',icon('forward'),'Forward')+layoutButton()+B('search',icon('search'),'Find a paper')
 $('#tools').children[0].disabled=!index;$('#tools').children[1].disabled=index>=trail.length-1
 if(where==='Desktop')body=group(roots.map(n=>item(n)).join(''))
 if(where===roots[0])body=about+group(item('Education')+item('Research Experience'))
 if(where==='Education')body='<article>'+education.map(([u,d,y])=>'<h2>'+u+'</h2><p>'+d+'<br>'+y+'</p>').join('')+'</article>'
 if(where==='Research Experience')body=experienceView()
-if(where===roots[1])body=group(item('Qiance Tang CV.pdf','paper:CV',paperIcon))
-if(where===roots[2])body=group(work.map(a=>item(a[0])).join(''))
+if(where===roots[1])body=group(documentItem('Resume'))
+if(where===roots[2])body=group(work.map(a=>documentItem(a[0],true)).join(''))
 if(w)body=detail(w)
 let parent=w?roots[2]:['Education','Research Experience'].includes(where)?roots[0]:where
 panes.Finder.innerHTML='<aside><small>Favorites</small>'+['Desktop',...roots].map(n=>B('go:'+n,icon('folder')+n,'',n===parent?'selected':'')).join('')+'<small>Contact</small>'+B('app:Notes',icon('mail')+'Leave a note')+'</aside><div id="content">'+body+'</div>'
@@ -114,13 +118,15 @@ $('#content').setAttribute('aria-label',where)
 $('#tools').children[2].hidden=!$('#content .items')
 }
 function openPDF(n){
-let url=n==='CV'?cv:work.find(a=>a[0]===n)[6]
+let url=n==='Resume'?resume:work.find(a=>a[0]===n)[6]
 if(mobile()){window.open(url,'_blank','noopener');return}
 if(file?.url!==url){file={url,n};panes.Preview.innerHTML='<iframe title="'+n+' PDF" src="'+url+'"></iframe>'}
 show('Preview')
 }
 function preview(){
-if(!file){panes.Preview.innerHTML='<div class="library"><h2>Documents</h2>'+['CV',...work.map(a=>a[0])].map(n=>B('paper:'+n,paperIcon+n)).join('')+'</div>';return}
+if(!file){
+$('#tools').innerHTML=layoutButton()
+panes.Preview.innerHTML='<div class="library"><h2>Documents</h2>'+group(['Resume',...work.map(a=>a[0])].map(n=>documentItem(n)).join(''))+'</div>';return}
 $('#title').textContent=file.n+'.pdf';$('#tools').innerHTML=link(file.url,'Open Original '+icon('open'))
 }
 function calendar(){
@@ -150,7 +156,7 @@ function menu(n,el){
 const menus={
 Qiance:[['About Qiance Tang','go:About Me'],['Desktop settings','app:Settings'],['Leave a note','app:Notes']],
 App:[[win.hidden?'About Me':'Open '+current,win.hidden?'go:About Me':'app:'+current],['Desktop settings','app:Settings'],['Show desktop','min']],
-File:[['New note','app:Notes'],['Open CV','paper:CV'],['Search papers','search'],['Close window','close']],
+File:[['New note','app:Notes'],['Open Resume','paper:Resume'],['Search papers','search'],['Close window','close']],
 View:[['As icons','icons'],['As list','list'],['Desktop settings','app:Settings']],
 Go:['Desktop',...roots].map(n=>[n,'go:'+n]),
 Window:[['Minimize','min'],['Zoom','zoom'],...apps.map(n=>[n,'app:'+n])],
@@ -194,7 +200,7 @@ case 'app':show(n);break
 case 'search':search();break
 case 'help':popup(bar.children[0],'<h3>Explore the desktop</h3><p>Open a folder or search for a paper. Use the Dock to switch apps. Write to Qiance in Notes.</p><p>Move the pointer or tap a hillside to guide the cow. Look for daisies and tufts of grass.</p>');break
 case 'back':case 'next':index+=a==='back'?-1:1;where=trail[index];finder();break
-case 'layout':case 'icons':case 'list':prefs.list=a==='layout'?!prefs.list:a==='list';applyPrefs();show('Finder');break
+case 'layout':case 'icons':case 'list':prefs.list=a==='layout'?!prefs.list:a==='list';applyPrefs();show(current==='Preview'&&!file?'Preview':'Finder');break
 case 'paper':openPDF(n);break
 case 'min':case 'close':if(!win.hidden)hide(a==='close');break
 case 'zoom':if(!win.hidden)zoom();break

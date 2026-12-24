@@ -26,7 +26,7 @@ const calc='<rect x="13" y="10" width="74" height="18" rx="4" fill="#282a2e"/><t
 const gear='<circle cx="50" cy="50" r="44" fill="#45474f" stroke="#ececf0" stroke-width="2"/>'+range(36).map(j=>'<path d="M50 7v10" stroke="#bfc1c7" stroke-width="3.5" transform="rotate('+j*10+' 50 50)"/>').join('')+'<circle cx="50" cy="50" r="29" fill="none" stroke="#111" stroke-width="4"/>'+range(3).map(j=>'<path d="M50 50Q50 32 40 21" fill="none" stroke="#ccc" stroke-width="8" transform="rotate('+j*120+' 50 50)"/>').join('')+'<circle cx="50" cy="50" r="14" fill="#242830" stroke="#ddd" stroke-width="7"/>';
 return '<svg class="appicon" aria-hidden="true" viewBox="0 0 100 100"><defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="#'+top+'"/><stop offset="1" stop-color="#'+bottom+'"/></linearGradient></defs><rect width="100" height="100" fill="url(#'+id+')"/>'+[face,preview,calendar,note,calc,gear,dial()][i]+'</svg>'
 }
-const roots=['About Me','CV','Research & Publications']
+const roots=['About Me','Resume','Research & Publications']
 function folder(name){
 let badge=['<circle cx="50" cy="43" r="7"/><path d="M36 63q0-11 14-11t14 11z"/>','<path d="M39 34h15l7 7v23H39z"/><path stroke="#8cdafa" stroke-width="2" d="M44 44h8m-8 6h12m-12 6h12"/>','<path d="M30 44l20-10 20 10-20 10zM38 51v8q12 9 24 0v-8l-12 6zM67 48h2v12h-2z"/>'][roots.indexOf(name)]||'';
 return '<svg class="folder" viewBox="0 0 100 83" aria-hidden="true"><path fill="#279ee9" stroke="#a4dfff" d="M2 72V11q0-8 8-8h25q4 0 8 5l4 4h43q8 0 8 8v51q0 8-8 8H10q-8 0-8-7Z"/><rect x="6" y="17" width="88" height="39" rx="6" fill="#e7faff"/><rect x="2" y="20" width="96" height="59" rx="7" fill="url(#sky)" stroke="#a5ecff" stroke-width="1.4"/><g fill="#0063ab" opacity=".42">'+badge+'</g></svg>'
