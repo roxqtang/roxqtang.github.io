@@ -24,7 +24,23 @@ moo.onclick=hint.onclick=()=>{
  speak(first?'Welcome!':null)
  sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})
 }
-sprite.src='assets/holstein.webp?v=6'
+sprite.src='assets/holstein.webp?v=7'
+// Cropped columns from head-on to rear. The other side shares the same poses.
+const columns=[0,84,190,344,534,734,928,1104,1242,1326]
+let idleAt=0,rest=1
+function idle(t){
+ if(!idleAt)idleAt=t+(rest?1200:0)
+ const pace=rest===1?85:62,i=Math.floor((t-idleAt)/pace)
+ if(i>=[6,23,13][rest]){
+  idleAt=t+(rest?2200+random()*3100:650+random()*700)
+  rest=rest===1?2:1
+ }
+ redraw=Math.min(redraw,t<idleAt?idleAt:idleAt+(rest===1&&i>=8&&i<15?15:i+1)*pace)
+ if(t<idleAt)return 14
+ // Land from the nearest gait pose, then glance around or flick the tail.
+ if(!rest)return i<2?24+2*Math.floor(frame/3)+i:32+i
+ return rest===1?38+Math.min(i,8,22-i):47+i
+}
 // Flower beds use ground position, stem height and variety. Grass has no flower head.
 const places=[[.115,.799,19,1],[.23,.665,31,2],[.365,.83,23,0],[.436,.61,15,1],[.636,.78,34,3],[.745,.62,20,1],[.88,.87,27,2],[.946,.714,15,0],[.062,.57,26,3],[.565,.675,18,0],
 [.186,.88],[.303,.742],[.535,.87],[.681,.68],[.836,.76]]
@@ -135,19 +151,20 @@ let dt=Math.min((t-last)/1000,.066);last=t
 if(!sprite.complete||!sprite.naturalWidth)return
 const roam=outside||!win.hidden
 if(auto!==roam){auto=roam;pause=t+650;if(auto)target=[x,z]}
-if(auto&&t>pause&&hypot(target[0]-x,target[1]-z)<3){target=limit(random()*W,(.55+random()*.36)*H);pause=t+650}
+if(auto&&t>pause&&hypot(target[0]-x,target[1]-z)<=2){target=limit(random()*W,(.55+random()*.36)*H);pause=t+650}
 let size=clamp(H*.083,49,127)*clamp(.46+(z/H-.49)*1.83,.43,1.28),dx=target[0]-x,dy=target[1]-z,dist=hypot(dx,dy),moving=dist>2&&!eat&&prefs.motion
 if(!win.hidden||!pop.hidden){
  if(!hint.hidden)hint.hidden=true
 }else if(hint.hidden&&t>=nextHint)speak(met?null:'click me')
-if(!moving&&!eat&&t<redraw)return
+if(!moving&&!eat&&t<redraw&&(!prefs.motion||idleAt))return
 redraw=moving||eat?0:Math.min(...fields.map(o=>o.until>t?o.until:Infinity))
 if(moving){
+rest=idleAt=0
 let turn=Math.atan2(dy*2,dx)-angle
 turn=Math.atan2(sin(turn),cos(turn));angle+=clamp(turn,-5.4*dt,5.4*dt)
 // Limit the projected stride on steep descents.
 const rise=surface(x+dx/dist,z+dy/dist)-y
-const v=Math.min(dist,dt*size*(auto?.66:1.48)*clamp(1.45-Math.abs(turn),0,1)/Math.max(1,hypot(dx/dist,rise)))
+const v=Math.min(dist*dt*10,dt*size*(auto?.66:1.48)*clamp(1.45-Math.abs(turn),0,1)/Math.max(1,hypot(dx/dist,rise)))
 x+=v*dx/dist;z=Math.min(floorAt(x),z+v*dy/dist)
 y=surface(x,z);frame=(frame+v/size*16)%14
 if(auto&&dist-v<=2)pause=t+2200+random()*3600
@@ -170,23 +187,25 @@ let u=x+(o.g?.405:0)*size*cos(angle),v=z+(o.g?.07:0)*size*sin(angle)
 if(moving&&o.until<t&&Math.abs(o.x-u)<size*(o.g?.18:.345)&&Math.abs(o.z-v)<Math.max(8,size*.155)){
 o.until=t+(o.g?26000:14000);if(o.g){eat=t;pause=t+4250}else sticker(o)}
 }
-let k=moving?Math.floor(frame):14
+if(!prefs.motion)eat=0
+if(eat||!prefs.motion){rest=1;idleAt=0}
+let k=moving?Math.floor(frame):eat||!prefs.motion?14:idle(t)
 if(eat){let elapsed=(t-eat)/1000;k=14+clamp(Math.floor(Math.min(elapsed,2.3-elapsed)*17),0,7);if(k===21)k+=Math.floor((1+sin(elapsed*16))*1.1);if(elapsed>=2.3)eat=0}
-// Screen Y increases toward the viewer. The rendered yaw rows turn away.
-const facing=(16-Math.round(angle/PI*8)%16)%16,w=size*216/132
+const facing=4-Math.round(Math.asin(sin(angle))*8/PI),sx=columns[facing],sw=columns[facing+1]-sx,u=size/132
 const ridge=z<515*unit?0:z<595*unit?1:z<675*unit?2:-1
 const hidden=ridge<0?0:Math.max(0,y-height(2*ridge+2,x))
 moo.style.visibility=hint.style.visibility=hidden>size*.72?'hidden':''
 moo.style.transform=`translate(${x}px,${y-hidden}px) scale(${Math.max(.44,size*(.45+.91*Math.abs(cos(angle)))/100)},${Math.max(.63,size/100)*(1-hidden/size)}) translate(-50%,-100%)`
-const draw=()=>ctx.drawImage(sprite,k*216,facing*132,216,132,x-w/2,y-.872*size,w,size)
+const draw=()=>{
+ if(cos(angle)<0)ctx.scale(-1,1)
+ ctx.drawImage(sprite,sx,k*121,sw,121,-sw*u/2,7*u-.872*size,sw*u,121*u)
+}
 ctx.save()
 if(ridge>=0)ctx.clip(masks[ridge])
 ctx.translate(x,y)
 const slope=(surface(x+size*.4,z)-surface(x-size*.4,z))/(size*.8)
 ctx.rotate(Math.atan(slope)*cos(angle)**2)
-ctx.translate(-x,-y)
-ctx.save();ctx.translate(x,y)
-ctx.transform(1,0,-1.06,.16,0,0);ctx.translate(-x,-y)
+ctx.save();ctx.transform(1,0,-1.06,.16,0,0)
 ctx.globalAlpha=.38;ctx.filter='brightness(0) blur(1.6px)';draw();ctx.restore()
 draw();ctx.restore()
 }
