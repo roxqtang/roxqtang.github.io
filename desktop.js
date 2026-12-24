@@ -80,12 +80,15 @@ show('Finder')
 function item(name,action='go:'+name,svg=folder(name)){return B(action,svg+'<span>'+name+'</span>','','item')}
 const group=content=>'<div class="items '+(prefs.list?'list':'')+'">'+content+'</div>'
 const layoutButton=()=>B('layout',icon(prefs.list?'grid':'list'),'Switch view')
+const picture=(n,dir='thumbs')=>'assets/'+dir+'/'+n.toLowerCase().replaceAll(' ','-')+'.webp'
 function documentItem(n,project=false){
-const thumb='<span class="paper"><img alt="" src="assets/thumbs/'+n.toLowerCase().replaceAll(' ','-')+'.webp"></span>'
-return item(project?icon('folder')+n:(n==='Resume'?'Qiance Tang ':'')+n+'.pdf',(project?'go:':'paper:')+n,thumb)
+const paper=project?folder(n,picture(n)):'<img alt="" src="'+picture(n)+(n==='Resume'?'?v=2':'')+'">'
+return item(project?n:(n==='Resume'?'Qiance Tang ':'')+n+'.pdf',(project?'go:':'paper:')+n,'<span class="paper">'+paper+'</span>')
 }
 const about='<article class="profile"><div><img src="assets/qiance.png?v=2" alt="Qiance Tang" width="132" height="132"><div><small>ABOUT ME</small><h1>Qiance Tang</h1><a href="mailto:'+mail+'">'+mail+'</a></div></div><p>'+bio+'</p><p>I received my MS in Computer Science from New York University. I’ve been admitted to a PhD program in Computer Science and Technology.</p></article>'
-function detail(w){return '<article><small>'+w[1]+'</small><h2>'+w[2]+'</h2><p class="authors">'+w[3].replace('Qiance Tang','<b>Qiance Tang</b>')+'</p><div class="buttons">'+B('paper:'+w[0],'Paper '+icon('open'),'','primary')+[w[7]?.includes('doi.org')?'Publisher':'Project Page','Dataset','Code'].map((s,i)=>w[7+i]?link(w[7+i],s):'').join('')+'</div><p>'+w[4]+'</p><h3>My contribution</h3><p>'+w[5]+'</p></article>'}
+function detail(w){
+const [width,height,alt]=w[10]
+return '<article><small>'+w[1]+'</small><h2>'+w[2]+'</h2><p class="authors">'+w[3].replace('Qiance Tang','<b>Qiance Tang</b>')+'</p><div class="buttons">'+B('paper:'+w[0],'Paper '+icon('open'),'','primary')+['Project Page','Dataset','Code'].map((s,i)=>w[7+i]?link(w[7+i],s):'').join('')+'</div><img class="figure" src="'+picture(w[0],'figures')+'" width="'+width+'" height="'+height+'" alt="'+alt+'"><p>'+w[4]+'</p><h3>My contribution</h3><p>'+w[5]+'</p></article>'}
 function experienceView(){
  const jump=Object.entries(experience).map(([name,rows])=>B('jump:'+name,name+' <span>'+rows.length+'</span>')).join('')
  const sections=Object.entries(experience).map(([name,rows])=>'<section id="'+name+'"><small>'+name.toUpperCase()+'</small>'+rows.map(([title,date,place,summary])=>{
