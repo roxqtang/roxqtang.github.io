@@ -17,11 +17,11 @@ svg.appicon:not([width]){--a:clamp(34px,10vw,58px);width:var(--a);height:var(--a
 #stickers img{height:146px;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}16%{opacity:1;transform:translate(-50%,-125%) rotate(var(--tilt)) scale(1.13)}29%,75%{opacity:1;transform:translate(-50%,-117%) rotate(var(--tilt))}100%{opacity:0;transform:translate(-50%,-160%) rotate(var(--tilt))}}
 #win,#popup{position:absolute;background:#fffe;border:1px solid #fffb;box-shadow:0 22px 72px #03112852,0 2px 9px #05142b33;border-radius:15px;overflow:hidden;backdrop-filter:blur(28px)}
-#win{inset:40px 0 104px;margin:auto;width:min(850px,94%);height:min(570px,100% - 157px);display:flex;flex-direction:column;resize:both;min-width:min(420px,93%);min-height:min(350px,65vh);max-width:100%;max-height:calc(100% - 34px)}
+#win{transform-origin:0 0;inset:40px 0 104px;margin:auto;width:min(850px,94%);height:min(570px,100% - 157px);display:flex;flex-direction:column;resize:both;min-width:min(420px,93%);min-height:min(350px,65vh);max-width:100%;max-height:calc(100% - 34px)}
 #win[data-app=Preview]{height:calc(100% - 150px);width:min(1000px,95%)}
 #win:is([data-app=Calendar],[data-app=Clock],[data-app=Settings]){width:min(430px,95%);height:min(520px,100% - 155px)}
 #win[data-app=Calculator]{min-width:290px;width:310px;height:min(437px,100% - 150px)}
-#win.max{inset:34px 0 100px;width:100%;height:calc(100% - 134px);border-radius:9px}
+#win[data-app].max{inset:34px 0 100px;width:100%;height:calc(100% - 134px);border-radius:9px}
 #titlebar{height:52px;flex:none;background:linear-gradient(#fff,#eeeef0);border-bottom:1px solid #0002;display:flex;align-items:center;padding:0 15px;gap:16px;touch-action:none}
 .traffic,#tools,.buttons{display:flex;align-items:center;gap:8px}
 .traffic button{padding:0;width:13px;height:13px;line-height:10px;font-weight:bold;background:#ff5e56;color:transparent;box-shadow:inset 0 0 0 1px #0001}
@@ -52,8 +52,8 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
 #folders{top:60px;left:4px;right:4px;flex-direction:row;justify-content:space-evenly;gap:0}
 #folders button{font-size:12px;width:32%}svg.folder:not([width]){width:min(60px,17vw)}.large #folders .folder{width:70px}
 #dock{padding:6px 4px 11px;border-radius:19px}#dock button{padding:0 1.4vw}
-#win,#win.max,#win[data-app]{inset:37px 0 82px;width:calc(100% - 10px);height:calc(100% - 121px);resize:none;min-height:0}#titlebar{padding:0 10px;gap:9px;font-size:13px}#tools button{padding:6px 4px}.traffic{gap:7px}.traffic button{width:16px;height:16px;border-radius:50%}
+#win,#win[data-app].max,#win[data-app]{inset:37px 0 82px;width:calc(100% - 10px);height:calc(100% - 121px);resize:none;min-height:0}#titlebar{padding:0 10px;gap:9px;font-size:13px}#tools button{padding:6px 4px}.traffic{gap:7px}.traffic button{width:16px;height:16px;border-radius:50%}
 #Finder aside{display:none}#content{padding:13px}.item{width:30%;font-size:12px}#Notes form{padding:20px 16px}#Notes .reader{padding:16px}#Notes aside{width:100%}#Notes input{font-size:16px}#bar time{font-size:12px}#Notes:has(.reader.active) aside,#Notes .reader:not(.active){display:none}
 }
-@media(max-height:600px){#dock{bottom:4px;padding:4px 6px 10px}svg.appicon:not([width]){width:34px;height:34px}#win,#win[data-app],#win.max{inset:34px 0 62px;height:calc(100% - 100px)}#folders{gap:1px;top:36px}#folders svg.folder{width:48px}}
+@media(max-height:600px){#dock{bottom:4px;padding:4px 6px 10px}svg.appicon:not([width]){width:34px;height:34px}#win,#win[data-app],#win[data-app].max{inset:34px 0 62px;height:calc(100% - 100px)}#folders{gap:1px;top:36px}#folders svg.folder{width:48px}}
 .still *{transition:none!important}noscript{position:fixed;background:white;inset:20% 10%;padding:40px}

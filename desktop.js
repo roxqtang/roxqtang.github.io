@@ -24,12 +24,30 @@ if(end&&end<Date.now()){end=0;$('#timer').textContent='Time’s up!';dock.lastCh
 if(end)$('#timer').textContent=duration(end-Date.now())
 }
 function duration(ms){return [Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')}
+let flight,normalStyle='',minimized=new Set()
+function stopFlight(){
+ flight?.cancel();flight=null;win.inert=false
+}
+// Project the lower edge into the Dock before the top edge follows it.
+function genie(button,opening){
+ const r=win.getBoundingClientRect(),b=button.getBoundingClientRect()
+ const x=b.left+b.width/2-r.left,y=b.top+b.height/2-r.top,w=r.width,h=r.height
+ const frames=Array.from({length:31},(_,i)=>{
+  const t=i/30,top=t*t,bottom=1-(1-t)**2,scale=1-b.width*.62/w
+  const a=1-scale*top,d=a/(1-scale*bottom),left=(x-b.width*.31)*top,up=(y-b.height*.31)*top
+  const dx=((x-b.width*.31)*bottom*d-left)/h,dy=((h+(y+b.height*.31-h)*bottom)*d-up)/h
+  return {transform:'matrix3d('+[a,0,0,0,dx,dy,0,(d-1)/h,0,0,1,0,left,up,0,1]+')',opacity:Math.min(1,(1-t)*7)}
+ })
+ return win.animate(opening?frames.reverse():frames,{duration:opening?410:480,easing:'cubic-bezier(.35,0,.25,1)'})
+}
 function show(app){
+const entering=win.hidden||win.inert,restore=minimized.delete(app)
+stopFlight()
 if(win.hidden)lastFocus=document.activeElement
 pop.hidden=true;win.hidden=false;current=app;win.dataset.app=app;menuBar()
 for(let n of apps)panes[n].hidden=n!==app
 let button=dock.children[apps.indexOf(app)];button.classList.add('live');button.classList.remove('ring')
-if(prefs.motion)button.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:290})
+if(prefs.motion&&!restore)button.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:290})
 $('#title').textContent=app;$('#tools').innerHTML=''
 if(app==='Finder')finder()
 if(app==='Preview')preview()
@@ -38,12 +56,22 @@ if(app==='Calculator'&&!panes[app].innerHTML)calculator()
 if(app==='Settings')settings()
 if(app==='Notes')notesView()
 if(app==='Clock'&&!panes[app].innerHTML)clockView()
+if(entering&&prefs.motion){
+ flight=restore?genie(button,true):win.animate([{transform:'scale(.965)',transformOrigin:'center',opacity:0},{transform:'scale(1)',transformOrigin:'center',opacity:1}],{duration:180,easing:'ease-out'})
+}
 tickClock();if(!win.contains(document.activeElement))$('.traffic button').focus({preventScroll:true})
 }
 function hide(close){
+if(win.hidden||win.inert)return
+stopFlight()
 if(close){dock.children[apps.indexOf(current)].classList.remove('live')
 if(current==='Preview'&&file){file=null;panes.Preview.replaceChildren();show('Finder');return}}
-win.hidden=true;menuBar();lastFocus?.focus?.()
+const finish=()=>{win.hidden=true;win.inert=false;menuBar();lastFocus?.focus?.()}
+if(!close)minimized.add(current)
+if(!prefs.motion||close)return finish()
+win.inert=true
+flight=genie(dock.children[apps.indexOf(current)],false)
+flight.onfinish=()=>{if(win.inert&&flight?.playState==='finished')finish()}
 }
 function go(n){
 if(n!==where){trail=trail.slice(0,index+1);trail.push(n);index++;where=n}
@@ -129,7 +157,18 @@ document.body.classList.toggle('large',prefs.large)
 document.body.classList.toggle('still',!prefs.motion);opts('desktop',prefs)
 }
 document.onchange=e=>{let k=e.target.dataset.pref;if(k){prefs[k]=e.target.checked;applyPrefs()}}
-function zoom(){win.classList.toggle('max');win.removeAttribute('style')}
+function zoom(){
+ if(win.inert||mobile())return
+ const from=win.getBoundingClientRect()
+ stopFlight()
+ if(win.classList.toggle('max')){normalStyle=win.style.cssText;win.removeAttribute('style')}
+ else win.style.cssText=normalStyle
+ const to=win.getBoundingClientRect()
+ if(prefs.motion)flight=win.animate([
+  {transform:'translate('+(from.x-to.x)+'px,'+(from.y-to.y)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},
+  {transform:'none'}
+ ],{duration:330,easing:'cubic-bezier(.22,.7,.21,1)'})
+}
 document.addEventListener('click',e=>{
 let el=e.target.closest('[data-do]')
 if(!el&&pop.contains(e.target))return
@@ -160,13 +199,13 @@ if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();search()}
 if(current==='Calculator'&&!win.hidden&&pop.hidden&&/^(\d|[+./*=\-]|Enter|Backspace)$/.test(e.key))calc(({'/':'÷','-':'−','*':'×',Enter:'=',Backspace:'AC'})[e.key]||e.key)
 }
 $('#titlebar').onpointerdown=e=>{
-if(mobile()||win.classList.contains('max')||e.target.closest('button,a'))return
+if(flight?.playState==='running'||mobile()||win.classList.contains('max')||e.target.closest('button,a'))return
 let dx=e.clientX-win.offsetLeft,dy=e.clientY-win.offsetTop
 let h=e.currentTarget;h.setPointerCapture(e.pointerId);h.onpointermove=p=>{
 win.style.margin='0';win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,p.clientX-dx))+'px'
 win.style.top=Math.max(34,Math.min(innerHeight-win.offsetHeight-5,p.clientY-dy))+'px'
 };h.onlostpointercapture=()=>h.onpointermove=null
 }
-addEventListener('resize',()=>win.removeAttribute('style'))
+addEventListener('resize',()=>{normalStyle='';win.removeAttribute('style')})
 $('#titlebar').ondblclick=e=>{if(!e.target.closest('button,a'))zoom()}
 applyPrefs();menuBar();setInterval(tickClock,500)
