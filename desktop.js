@@ -151,7 +151,8 @@ function calendar(){
 }
 function clockView(){panes.Clock.innerHTML='<svg class="bigclock" viewBox="0 0 100 100">'+dial()+'</svg><h2 id="local"></h2>'+Intl.DateTimeFormat().resolvedOptions().timeZone+'<hr><h3>Stopwatch</h3><h2 id="chrono">00:00</h2>'+B('stopwatch','Start','','primary')+B('reset','Reset')+'<hr><h3>Timer</h3><input type="number" min="1" max="86400" value="60" id="seconds" aria-label="Seconds"> sec '+B('timer','Start','','primary')+B('cancel','Cancel')+'<h3 id="timer" aria-live="polite"></h3>'}
 function settings(){
-panes.Settings.innerHTML='<h2>Desktop settings</h2><p>Appearance follows your system.</p><label>Weather<select data-pref="weather">'+['Clear','Overcast','Rain','Snow'].map(w=>'<option'+(prefs.weather===w?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+[['motion','Motion & cow activity'],['stickers','Flower stickers'],['large','Large desktop icons'],['list','Finder list view']].map(([k,t])=>'<label>'+t+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<hr><h3>Owner access</h3><div id="auth"></div>'
+const select=(key,label,values)=>'<label>'+label+'<select data-pref="'+key+'">'+values.map(v=>'<option'+(prefs[key]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+panes.Settings.innerHTML='<h2>Desktop settings</h2>'+select('appearance','Appearance',['System','Day','Night'])+select('weather','Weather',['Clear','Overcast','Rain','Snow'])+[['motion','Motion & cow activity'],['stickers','Flower stickers'],['large','Large desktop icons'],['list','Finder list view']].map(([k,t])=>'<label>'+t+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<hr><h3>Owner access</h3><div id="auth"></div>'
 ownerControl()
 }
 function calculator(){panes.Calculator.innerHTML='<output>0</output><div>'+['AC','±','%','÷',7,8,9,'×',4,5,6,'−',1,2,3,'+',0,'.','='].map(n=>B('calc:'+n,n)).join('')+'</div>'}
@@ -186,12 +187,23 @@ pop.classList.add('spot');let q=$('#popup input')
 q.oninput=()=>{let list=work.filter(w=>w.slice(0,5).join(' ').toLowerCase().includes(q.value.trim().toLowerCase()));q.nextElementSibling.innerHTML=list.map(w=>B('go:'+w[0],icon('folder')+w[0])).join('')||'<p>No matching papers</p>'}
 q.onkeydown=e=>{if(e.key==='Enter')$('#popup button')?.click()};q.oninput();q.focus()
 }
+const systemNight=matchMedia('(prefers-color-scheme:dark)')
+function appearance(){
+ const dark=prefs.appearance==='Night'||prefs.appearance!=='Day'&&systemNight.matches
+ document.body.classList.toggle('night',dark)
+ $('meta[name="theme-color"]').content=dark?'#0d192a':'#1766b8'
+}
+systemNight.onchange=appearance
 function applyPrefs(){
+appearance()
 document.body.dataset.weather=prefs.weather||'Clear'
+const sky=$('#weather'),r=Math.random
+if(prefs.weather!=='Snow')sky.replaceChildren()
+else if(!sky.childElementCount)sky.innerHTML=range(Math.min(96,Math.max(28,Math.round(innerWidth*innerHeight/18000)))).map(()=>`<i style="left:${r()*100}%;--z:${r()};--wind:${r()*100-50}px;animation-delay:-${r()*40}s"></i>`).join('')
 document.body.classList.toggle('large',prefs.large)
 document.body.classList.toggle('still',!prefs.motion);opts('desktop',prefs)
 }
-document.onchange=e=>{let k=e.target.dataset.pref;if(k){prefs[k]=k==='weather'?e.target.value:e.target.checked;applyPrefs()}}
+document.onchange=e=>{let k=e.target.dataset.pref;if(k){prefs[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;applyPrefs()}}
 function zoom(){
  if(win.inert||mobile())return
  const from=win.getBoundingClientRect()

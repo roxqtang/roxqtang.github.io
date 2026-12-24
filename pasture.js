@@ -4,19 +4,21 @@ const moo=$('#moo'),hint=$('#cow-hint')
 let sound,folders,met=opts('metCow'),nextHint=6000
 function speak(text){
  if(!text){
-  const lines={Clear:matchMedia('(prefers-color-scheme:dark)').matches?['Moo-n!','Stars!']:['Sunny!','Warm fur!'],Overcast:['Cloudy!','Ah, shade!'],Rain:['Wet ears!','Mud bath!'],Snow:['Brrr!','Snow day!']}[document.body.dataset.weather]
+  const lines={Clear:document.body.classList.contains('night')?['Moo-n!','Stars!']:['Sunny!','Warm fur!'],Overcast:['Cloudy!','Ah, shade!'],Rain:['Wet ears!','Mud bath!'],Snow:['Brrr!','Snow day!']}[document.body.dataset.weather]
   text=lines[0]===hint.lastChild.data?lines[1]:lines[0]
  }
  folders=$('#folders').getBoundingClientRect()
  hint.lastChild.data=text
+ hint.inert=!!met
  if(!hint.hidden)hint.getAnimations().forEach(a=>a.currentTime=0)
  hint.hidden=false;redraw=0
- nextHint=performance.now()+(met?16000+random()*8000:9000)
+ if(met)nextHint=performance.now()+(text==='Welcome!'?9000:16000+random()*8000)
 }
 hint.onanimationend=()=>hint.hidden=true
-moo.onclick=()=>{
- speak(met?null:'Welcome!')
- if(!met){met=true;opts('metCow',true)}
+moo.onclick=hint.onclick=()=>{
+ const first=!met
+ if(first){met=true;opts('metCow',true)}
+ speak(first?'Welcome!':null)
  sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})
 }
 sprite.src='assets/holstein.webp?v=6'
@@ -41,7 +43,7 @@ target=[x,y]=limit(u*W,v*H)
 }
 resize();addEventListener('resize',resize)
 function aim(e){
-if(!win.hidden||e.target===moo||e.target.closest('nav,header,section,#popup')||e.pointerType==='touch'&&e.type!=='pointerup')return
+if(!win.hidden||e.target===moo||e.target===hint||e.target.closest('nav,header,section,#popup')||e.pointerType==='touch'&&e.type!=='pointerup')return
 if(auto){auto=false;pause=0}
 const hit=fields.find(o=>{
 let s=scale(o),dy=(o.y-e.clientY)/s
@@ -90,7 +92,7 @@ if(auto&&t>pause&&hypot(target[0]-x,target[1]-y)<3){target=limit(random()*W,(.55
 let size=clamp(H*.083,49,127)*clamp(.46+(y/H-.49)*1.83,.43,1.28),dx=target[0]-x,dy=target[1]-y,dist=hypot(dx,dy),moving=dist>2&&!eat&&prefs.motion
 if(auto||!pop.hidden){
  if(!hint.hidden)hint.hidden=true
-}else if(t>=nextHint)speak(met?null:'click me')
+}else if(hint.hidden&&t>=nextHint)speak(met?null:'click me')
 if(!moving&&!eat&&t<redraw)return
 redraw=moving||eat?0:Math.min(...fields.map(o=>o.until>t?o.until:Infinity))
 if(moving){
