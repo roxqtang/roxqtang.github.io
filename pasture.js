@@ -1,15 +1,18 @@
 (()=>{
 const c=document.querySelector('#pasture'),ctx=c.getContext('2d'),sprite=new Image(),{sin,cos,PI,random,hypot}=Math
 const moo=$('#moo'),hint=$('#cow-hint')
-let sound,folders,met=opts('metCow'),nextHint=6000
+const tips=['Moo! Peek at\nQiance’s Resume!','Graze in Research\n& Publications!','Leave me a moo\nin Notes!','Meet my human\nin About Me!','My favorite dates?\nCheck Calendar!','Fancy a snow day?\nTry Settings!']
+let chat=0,tip=Math.floor(random()*3),half,sound,folders,met=opts('metCow'),nextHint=6000
 function speak(text){
+ if(!text&&++chat%3)text=tips[tip++%tips.length]
  if(!text){
   const lines={Clear:document.body.classList.contains('night')?['Moo-n!','Stars!']:['Sunny!','Warm fur!'],Overcast:['Cloudy!','Ah, shade!'],Rain:['Wet ears!','Mud bath!'],Snow:['Brrr!','Snow day!']}[document.body.dataset.weather]
-  text=lines[0]===hint.lastChild.data?lines[1]:lines[0]
+  text=lines[(chat/3-1)%2]
  }
  folders=$('#folders').getBoundingClientRect()
  hint.lastChild.data=text
  hint.inert=!!met
+ half=hint.classList.toggle('tip',text.includes('\n'))?80:44
  if(!hint.hidden)hint.getAnimations().forEach(a=>a.currentTime=0)
  hint.hidden=false;redraw=0
  if(met)nextHint=performance.now()+(text==='Welcome!'?9000:16000+random()*8000)
@@ -151,13 +154,14 @@ if(auto&&dist-v<=2)pause=t+2200+random()*3600
 }
 if(!hint.hidden){
  const dir=cos(angle),head=x+size*.5*dir,top=y-size*.74-19
- let side=head<96?1:head>W-96||dir<0?-1:1,left=head+side*46,base=top
- if(left+48>folders.left&&top-56<folders.bottom){
-  if(folders.left>W/2){side=-1;left=Math.min(head-46,folders.left-50)}
-  else{base=folders.bottom+56;left=clamp(x+side*(size*.6+55),49,W-49)}
+ const pad=half+6,clearance=half===80?70:56
+ let side=head<2*pad?1:head>W-2*pad||dir<0?-1:1,left=head+side*half,base=top
+ if(left+pad>folders.left&&top-clearance<folders.bottom){
+  if(folders.left>W/2){side=-1;left=Math.min(head-half,folders.left-pad)}
+  else{base=folders.bottom+clearance;left=x+side*(size*.6+pad)}
  }
  hint.style.setProperty('--side',side)
- hint.style.translate=(left-44)+'px '+(base-48)+'px'
+ hint.style.translate=(clamp(left,pad,W-pad)-half)+'px '+(base-(half===80?56:48))+'px'
 }
 ctx.clearRect(0,0,W,H)
 for(const o of fields){

@@ -9,6 +9,8 @@ body:not(.still) #airship{animation:drift 24s ease-in-out infinite alternate,tur
 @keyframes turn{0%,47.5%,100%{background-position:center top;translate:0}50%,97.5%{background-position:center bottom;translate:clamp(0px,70vw - 390px,var(--swing,47%))}}
 #moo{position:absolute;inset:0 auto auto 0;width:100px;height:70px;transform-origin:0 0}
 #cow-hint{position:absolute;inset:0 auto auto 0;rotate:calc(-10deg * var(--side));padding:0;width:88px;text-align:center;color:#202834;font-size:13px;font-weight:600;line-height:48px;filter:drop-shadow(0 2px 2px #1234);animation:hint 2.8s both}
+#cow-hint.tip{width:160px;height:56px;white-space:pre;line-height:15px;animation-duration:5s}
+#cow-hint.tip svg{width:100%;height:100%}
 #cow-hint:not([inert]){animation:none}
 #cow-hint svg{pointer-events:none;position:absolute;inset:0;z-index:-1;overflow:visible;scale:var(--side) 1}
 .still #cow-hint{transform:none!important}
