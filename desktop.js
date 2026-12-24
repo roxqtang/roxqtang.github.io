@@ -151,7 +151,7 @@ function calendar(){
 }
 function clockView(){panes.Clock.innerHTML='<svg class="bigclock" viewBox="0 0 100 100">'+dial()+'</svg><h2 id="local"></h2>'+Intl.DateTimeFormat().resolvedOptions().timeZone+'<hr><h3>Stopwatch</h3><h2 id="chrono">00:00</h2>'+B('stopwatch','Start','','primary')+B('reset','Reset')+'<hr><h3>Timer</h3><input type="number" min="1" max="86400" value="60" id="seconds" aria-label="Seconds"> sec '+B('timer','Start','','primary')+B('cancel','Cancel')+'<h3 id="timer" aria-live="polite"></h3>'}
 function settings(){
-panes.Settings.innerHTML='<h2>Desktop settings</h2><label>Weather<select data-pref="weather">'+['Clear','Overcast','Rain','Snow'].map(w=>'<option'+(prefs.weather===w?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+[['night','Night mode'],['motion','Motion & cow activity'],['stickers','Flower stickers'],['large','Large desktop icons'],['list','Finder list view']].map(([k,t])=>'<label>'+t+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<hr><h3>Owner access</h3><div id="auth"></div>'
+panes.Settings.innerHTML='<h2>Desktop settings</h2><p>Appearance follows your system.</p><label>Weather<select data-pref="weather">'+['Clear','Overcast','Rain','Snow'].map(w=>'<option'+(prefs.weather===w?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+[['motion','Motion & cow activity'],['stickers','Flower stickers'],['large','Large desktop icons'],['list','Finder list view']].map(([k,t])=>'<label>'+t+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<hr><h3>Owner access</h3><div id="auth"></div>'
 ownerControl()
 }
 function calculator(){panes.Calculator.innerHTML='<output>0</output><div>'+['AC','±','%','÷',7,8,9,'×',4,5,6,'−',1,2,3,'+',0,'.','='].map(n=>B('calc:'+n,n)).join('')+'</div>'}
@@ -188,7 +188,6 @@ q.onkeydown=e=>{if(e.key==='Enter')$('#popup button')?.click()};q.oninput();q.fo
 }
 function applyPrefs(){
 document.body.dataset.weather=prefs.weather||'Clear'
-document.body.classList.toggle('night',!!prefs.night)
 document.body.classList.toggle('large',prefs.large)
 document.body.classList.toggle('still',!prefs.motion);opts('desktop',prefs)
 }

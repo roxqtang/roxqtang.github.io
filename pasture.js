@@ -1,8 +1,9 @@
 (()=>{
 const c=document.querySelector('#pasture'),ctx=c.getContext('2d'),sprite=new Image(),{sin,cos,PI,random,hypot}=Math
-const moo=$('#moo')
-let sound
-moo.onclick=()=>{sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})}
+const moo=$('#moo'),hint=$('#cow-hint')
+let sound,nextHint=performance.now()+8000
+hint.onanimationend=()=>hint.hidden=true
+moo.onclick=()=>{hint.hidden=true;nextHint=performance.now()+60000;sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})}
 sprite.src='assets/holstein.webp?v=6'
 // Flower beds use ground position, stem height and variety. Grass has no flower head.
 const places=[[.115,.799,19,1],[.23,.665,31,2],[.365,.83,23,0],[.436,.61,15,1],[.636,.78,34,3],[.745,.62,20,1],[.88,.87,27,2],[.946,.714,15,0],[.062,.57,26,3],[.565,.675,18,0],
@@ -15,6 +16,7 @@ function limit(X,Y){let margin=clamp(H*.087,44,128);X=clamp(X,margin,W-margin)
 let edge=Math.max(0,Math.abs(X-W/2)-tray.width/2-margin),floor=Math.min(H-16,tray.top-8+edge)
 return [X,clamp(Y,topAt(X),floor)]}
 function resize(){
+hint.hidden=true
 let u=W?x/W:.49,v=H?y/H:.783
 W=innerWidth;H=innerHeight;bg=Math.max(W,H*1672/940)
 redraw=0;tray=dock.getBoundingClientRect();document.body.style.backgroundSize=bg+'px '+H+'px'
@@ -71,6 +73,14 @@ if(!sprite.complete||!sprite.naturalWidth)return
 if(auto===win.hidden){auto=!win.hidden;target=[x,y];pause=t+650}
 if(auto&&t>pause&&hypot(target[0]-x,target[1]-y)<3){target=limit(random()*W,(.55+random()*.36)*H);pause=t+650}
 let size=clamp(H*.083,49,127)*clamp(.46+(y/H-.49)*1.83,.43,1.28),dx=target[0]-x,dy=target[1]-y,dist=hypot(dx,dy),moving=dist>2&&!eat&&prefs.motion
+if(auto||moving||eat||!prefs.motion){
+ if(!hint.hidden)hint.hidden=true
+}else if(t>=nextHint){
+ nextHint=t+35000+random()*25000
+ if(!moo.matches(':hover')&&pop.hidden){
+  hint.style.left=x+'px';hint.style.top=y-size*.88-9+'px';hint.hidden=false
+ }
+}
 if(!moving&&!eat&&t<redraw)return
 redraw=moving||eat?0:Math.min(...fields.map(o=>o.until>t?o.until:Infinity))
 if(moving){

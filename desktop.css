@@ -8,6 +8,10 @@ body:not(.still) #airship{animation:drift 24s ease-in-out infinite alternate,tur
 @keyframes drift{to{transform:translate(var(--drift,12vw),-.7vh)}}
 @keyframes turn{0%,47.5%,100%{background-position:center top;translate:0}50%,97.5%{background-position:center bottom;translate:clamp(0px,70vw - 390px,var(--swing,47%))}}
 #moo{position:absolute;inset:0 auto auto 0;width:100px;height:70px;transform-origin:0 0}
+#cow-hint{position:absolute;translate:-50% -100%;pointer-events:none;white-space:nowrap;background:white;color:#233044;box-shadow:0 3px 10px #1234;border-radius:15px;padding:6px 12px;font-size:13px;font-weight:600;animation:hint 2.8s both}
+#cow-hint:after{content:"";position:absolute;left:50%;bottom:-4px;width:9px;height:9px;background:white;transform:translateX(-50%) rotate(45deg)}
+#moo:hover+#cow-hint{visibility:hidden}
+@keyframes hint{0%,100%{opacity:0;transform:translateY(5px)}12%,85%{opacity:1;transform:none}}
 #moo:not([style]),main:has(#win:not([hidden])) #moo{display:none}
 button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:6px 9px;border-radius:7px}button:disabled{opacity:.35;cursor:default}button:not(:disabled):active{filter:brightness(.85)}svg:not([width]){width:18px;height:18px;vertical-align:middle;flex-shrink:0}[hidden]{display:none!important}
 #bar{position:relative;height:32px;padding:0 13px;display:flex;align-items:center;color:#fff;background:#002b64a6;backdrop-filter:blur(20px);font-size:14px;font-weight:500;letter-spacing:.1px}#bar i{flex:1}#bar button{padding:4px 10px;white-space:nowrap}#bar button:hover{background:#fff3}#bar .appname{font-weight:650}#bar button:first-child svg{width:20px;height:21px}time{white-space:pre}
@@ -132,10 +136,7 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
 @media(max-width:360px){#title{font-size:12px}#tools button{padding-inline:4px}#Notes .buttons:last-child{gap:0}#Notes form button{font-size:13px;padding:10px}}
 main{--dots:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 313 160' preserveAspectRatio='none' stroke='white' stroke-linecap='round'><path stroke-width='1.4' d='M15 25h.1M92 38h.1M74 125h.1M146 9h.1M219 77h.1M268 141h.1M288 33h.1M176 113h.1M115 83h.1M27 99h.1'/><path opacity='.66' d='M9 58h.1M205 37h.1M44 139h.1M296 93h.1M171 69h.1M244 128h.1M117 147h.1'/></svg>")}
 #weather,main:before{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-[data-weather]:not([data-weather=Clear]) main:before{content:"";background:linear-gradient(#617c97,#cbdeeaee 34%,#57678344 55%,#3c50652b)}
-.night[data-weather] main:before{content:"";background:linear-gradient(#051129,#0c285a 29%,#255589b0 49%,transparent 70%)}
-.night[data-weather=Clear] main:before{background:radial-gradient(circle at var(--moon,75% 32%),#fffee8 0 1.85vh,#fff4ce6b 2vh,transparent 6vh),var(--dots) 0 0/313px 160px,var(--dots) 5px 40px/489px 237px,linear-gradient(#07152f,#1b3965 63%,#526b83);height:51%;mask-image:linear-gradient(black 74%,transparent)}
-.night #weather{background:linear-gradient(#05163814 28%,#05152ca6 50%,#02193094)}
+:where([data-weather]:not([data-weather=Clear])) main:before{content:"";background:linear-gradient(#617c97,#cbdeeaee 34%,#57678344 55%,#3c50652b)}
 [data-weather=Rain] #weather:after,[data-weather=Snow] #weather:after{content:"";position:absolute;inset:-160px -15vh 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 194 160' preserveAspectRatio='none' stroke='white'><path opacity='.55' d='M7 17v9M48 79v7M68 121v10M104 40v8M143 87v10M184 143v8M158 9v6'/><path opacity='.34' d='M21 105v6M88 8v4M89 84v6M129 127v5M168 52v5M31 37v6M51 146v5M5 67v6'/></svg>") 0 0/194px 160px;transform:skew(-8deg)}
 [data-weather=Snow] #weather:after{background:var(--dots) 0 0/407px 160px,var(--dots) 18px 9px/219px 80px;transform:none}
 body:not(.still)[data-weather=Rain] #weather:after{animation:fall .37s linear infinite}
@@ -144,15 +145,20 @@ body:not(.still)[data-weather=Snow] #weather:after{animation:snow 5s linear infi
 @keyframes fall{to{translate:0 160px}}
 @media(max-width:640px){main{--moon:80% 49%}}
 @media(max-height:480px){main{--moon:27% 66%}}
-.night ::placeholder{color:#adb5c2}
-.night{color-scheme:dark;color:#f4f6ff}
-.night :is(#bar,#dock){background:#0d192aa6}.night #dock button.live:after{background:white}
-.night :is(#win,#popup,#Settings,#Notes,#Calendar section,aside,#Notes aside,#dock button span){background:#202530}
-.night :is(#titlebar,#Settings label,#content,.reader,.experience nav),.night .pane:not(#Calculator,#Settings,#Notes){background:#2d333e}
-.night :is(#Calendar section b,.experience,.entry h2){color:#f4f6ff}
-.night aside .selected{background:#ffffff1a}
-.night :is(#Calendar section button,.days b,.authors,.entry span,.meta,aside small,#auth,#Notes small,.experience small,.experience nav span){color:#c0c8d6}
-.night :is(a,article small,.experience button,.event-link b,#Research .entry:first-of-type span,aside svg){color:#83c3ff}
-.night #Notes textarea{background:repeating-linear-gradient(transparent 0 27px,#ffffff18 27px 28px)}
-.night #Settings label{border-color:#ffffff18}
-.night .traffic:hover button{color:#111}
+@media(prefers-color-scheme:dark){
+body main:before{content:"";background:linear-gradient(#051129,#0c285a 29%,#255589b0 49%,transparent 70%)}
+body:is(:not([data-weather]),[data-weather=Clear]) main:before{background:radial-gradient(circle at var(--moon,75% 32%),#fffee8 0 1.85vh,#fff4ce6b 2vh,transparent 6vh),var(--dots) 0 0/313px 160px,var(--dots) 5px 40px/489px 237px,linear-gradient(#07152f,#1b3965 63%,#526b83);height:51%;mask-image:linear-gradient(black 74%,transparent)}
+body #weather{background:linear-gradient(#05163814 28%,#05152ca6 50%,#02193094)}
+body ::placeholder{color:#adb5c2}
+body{color-scheme:dark;color:#f4f6ff}
+body :is(#bar,#dock){background:#0d192aa6}body #dock button.live:after{background:white}
+body :is(#win,#popup,#Settings,#Notes,#Calendar section,aside,#Notes aside,#dock button span){background:#202530}
+body :is(#titlebar,#Settings label,#content,.reader,.experience nav),body .pane:not(#Calculator,#Settings,#Notes){background:#2d333e}
+body :is(#Calendar section b,.experience,.entry h2){color:#f4f6ff}
+body aside .selected{background:#ffffff1a}
+body :is(#Calendar section button,.days b,.authors,.entry span,.meta,aside small,#auth,#Notes small,.experience small,.experience nav span){color:#c0c8d6}
+body :is(a,article small,.experience button,.event-link b,#Research .entry:first-of-type span,aside svg){color:#83c3ff}
+body #Notes textarea{background:repeating-linear-gradient(transparent 0 27px,#ffffff18 27px 28px)}
+body #Settings label{border-color:#ffffff18}
+body .traffic:hover button{color:#111}
+}
