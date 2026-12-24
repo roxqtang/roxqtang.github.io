@@ -108,7 +108,7 @@ $('#tools').innerHTML=B('back',icon('back'),'Back')+B('next',icon('forward'),'Fo
 $('#tools').children[0].disabled=!index;$('#tools').children[1].disabled=index>=trail.length-1
 if(where==='Desktop')body=group(roots.map(n=>item(n)).join(''))
 if(where===roots[0])body=about+group(item('Education')+item('Research Experience'))
-if(where==='Education')body='<article>'+education.map(([u,d,y])=>'<h2>'+u+'</h2><p>'+d+'<br>'+y+'</p>').join('')+'</article>'
+if(where==='Education')body='<article>'+education.map(([u,d,y,end])=>'<h2>'+u+'</h2><p>'+d+'<br>'+(end?[y,end].map(date=>dateLabel(date,'long')).join(' – '):y)+'</p>').join('')+'</article>'
 if(where==='Research Experience')body=experienceView()
 if(where===roots[1])body=group(documentItem('Resume'))
 if(where===roots[2])body=group(work.map(a=>documentItem(a[0],true)).join(''))
@@ -132,13 +132,26 @@ $('#tools').innerHTML=layoutButton()
 panes.Preview.innerHTML='<div class="library"><h2>Documents</h2>'+group(['Resume',...work.map(a=>a[0])].map(n=>documentItem(n)).join(''))+'</div>';return}
 $('#title').textContent=file.n+'.pdf';$('#tools').innerHTML=link(file.url,'Open Original '+icon('open'))
 }
+const dateLabel=(date,format='short')=>date.length===4?date:new Date(date).toLocaleDateString('en-US',{month:format,day:date.length===10?'numeric':undefined,year:'numeric',timeZone:'UTC'})
 function calendar(){
-let year=month.getFullYear(),m=month.getMonth(),today=new Date()
-panes.Calendar.innerHTML='<div class="buttons">'+B('month:-1',icon('back'),'Previous month')+'<h2>'+month.toLocaleString('en-US',{month:'long',year:'numeric'})+'</h2>'+B('month:1',icon('forward'),'Next month')+'</div><div class="days">'+[...'SMTWTFS'].map(d=>'<b>'+d+'</b>').join('')+range(new Date(year,m,1).getDay()).map(()=>'<i></i>').join('')+range(new Date(year,m+1,0).getDate()).map(i=>'<span class="'+(new Date(year,m,i+1).toDateString()===today.toDateString()?'today':'')+'">'+(i+1)+'</span>').join('')+'</div>'+B('month:0','Today','','primary')
+ const year=month.getFullYear(),m=month.getMonth(),today=new Date()
+ const active=milestones.find(([date])=>date.startsWith(year+'-'+String(m+1).padStart(2,'0')))
+ const days=range(new Date(year,m+1,0).getDate()).map(i=>{
+  const cls=new Date(year,m,i+1).toDateString()===today.toDateString()?'today':''
+  return i+1===Number(active?.[0].slice(8))?B('go:'+active[1],i+1,'Open '+active[1],cls+' marked'):'<span class="'+cls+'">'+(i+1)+'</span>'
+ })
+ const agenda=milestones.map(([date,name,desc],i)=>{
+  return B(date.length===4?'go:'+name:'event:'+i,'<span>'+dateLabel(date)+'</span><span><b>'+name+'</b>'+desc+'</span>','', (i<studies.length?'study':'')+(milestones[i]===active?' selected':''))
+ })
+ $('#title').textContent='Academic Calendar'
+ $('#tools').innerHTML=B('month:0','Today')
+ panes.Calendar.innerHTML='<div><div class="buttons">'+B('month:-1',icon('back'),'Previous month')+'<h2>'+month.toLocaleString('en-US',{month:'long',year:'numeric'})+'</h2>'+B('month:1',icon('forward'),'Next month')+'</div><div class="days">'+[...'SMTWTFS'].map(d=>'<b>'+d+'</b>').join('')+range(new Date(year,m,1).getDay()).map(()=>'<i></i>').join('')+days.join('')+'</div>'+
+ (active?B('go:'+(active[3]?'Education':active[1]),'<b>'+active[1]+' →</b><br>'+(active[3]?active[2].split(' ')[0]+' · '+active[3]:work.find(w=>w[0]===active[1])[2]),'','event-link'):'')+'</div><section><h3>Education</h3>'+agenda.slice(0,studies.length).join('')+'<h3>Papers</h3>'+agenda.slice(studies.length).join('')+'</section>'
+ panes.Calendar.scrollTop=0
 }
 function clockView(){panes.Clock.innerHTML='<svg class="bigclock" viewBox="0 0 100 100">'+dial()+'</svg><h2 id="local"></h2>'+Intl.DateTimeFormat().resolvedOptions().timeZone+'<hr><h3>Stopwatch</h3><h2 id="chrono">00:00</h2>'+B('stopwatch','Start','','primary')+B('reset','Reset')+'<hr><h3>Timer</h3><input type="number" min="1" max="86400" value="60" id="seconds" aria-label="Seconds"> sec '+B('timer','Start','','primary')+B('cancel','Cancel')+'<h3 id="timer" aria-live="polite"></h3>'}
 function settings(){
-panes.Settings.innerHTML='<h2>Desktop settings</h2>'+[['motion','Motion & cow activity'],['stickers','Flower stickers'],['large','Large desktop icons'],['list','Finder list view']].map(([k,t])=>'<label>'+t+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<hr><h3>Owner access</h3><div id="auth"></div>'
+panes.Settings.innerHTML='<h2>Desktop settings</h2><label>Weather<select data-pref="weather">'+['Clear','Overcast','Rain','Snow'].map(w=>'<option'+(prefs.weather===w?' selected':'')+'>'+w+'</option>').join('')+'</select></label>'+[['night','Night mode'],['motion','Motion & cow activity'],['stickers','Flower stickers'],['large','Large desktop icons'],['list','Finder list view']].map(([k,t])=>'<label>'+t+'<input type="checkbox" data-pref="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+'<hr><h3>Owner access</h3><div id="auth"></div>'
 ownerControl()
 }
 function calculator(){panes.Calculator.innerHTML='<output>0</output><div>'+['AC','±','%','÷',7,8,9,'×',4,5,6,'−',1,2,3,'+',0,'.','='].map(n=>B('calc:'+n,n)).join('')+'</div>'}
@@ -174,10 +187,12 @@ q.oninput=()=>{let list=work.filter(w=>w.slice(0,5).join(' ').toLowerCase().incl
 q.onkeydown=e=>{if(e.key==='Enter')$('#popup button')?.click()};q.oninput();q.focus()
 }
 function applyPrefs(){
+document.body.dataset.weather=prefs.weather||'Clear'
+document.body.classList.toggle('night',!!prefs.night)
 document.body.classList.toggle('large',prefs.large)
 document.body.classList.toggle('still',!prefs.motion);opts('desktop',prefs)
 }
-document.onchange=e=>{let k=e.target.dataset.pref;if(k){prefs[k]=e.target.checked;applyPrefs()}}
+document.onchange=e=>{let k=e.target.dataset.pref;if(k){prefs[k]=k==='weather'?e.target.value:e.target.checked;applyPrefs()}}
 function zoom(){
  if(win.inert||mobile())return
  const from=win.getBoundingClientRect()
@@ -207,6 +222,7 @@ case 'layout':case 'icons':case 'list':prefs.list=a==='layout'?!prefs.list:a==='
 case 'paper':openPDF(n);break
 case 'min':case 'close':if(!win.hidden)hide(a==='close');break
 case 'zoom':if(!win.hidden)zoom();break
+case 'event':month=new Date(milestones[n][0].slice(0,7)+'-01T12:00');calendar();break
 case 'month':month=+n?new Date(month.getFullYear(),month.getMonth()+Number(n),1):new Date();calendar();break
 case 'calc':calc(n);break
 case 'stopwatch':if(since){sw+=Date.now()-since;since=0;el.textContent='Start'}else{since=Date.now();el.textContent='Pause'}tickClock();break

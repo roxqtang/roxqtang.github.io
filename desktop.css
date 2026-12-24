@@ -28,7 +28,7 @@ svg.appicon:not([width]){--a:clamp(34px,10vw,58px);width:var(--a);height:var(--a
 #win,#popup{position:absolute;background:#fffe;border:1px solid #fffb;box-shadow:0 22px 72px #03112852,0 2px 9px #05142b33;border-radius:15px;overflow:hidden;backdrop-filter:blur(28px)}
 #win{transform-origin:0 0;inset:40px 0 104px;margin:auto;width:min(850px,94%);height:min(570px,100% - 157px);display:flex;flex-direction:column;resize:both;min-width:min(420px,93%);min-height:min(350px,65vh);max-width:100%;max-height:calc(100% - 34px)}
 #win[data-app=Preview]{height:calc(100% - 150px);width:min(1000px,95%)}
-#win:is([data-app=Calendar],[data-app=Clock],[data-app=Settings]){width:min(430px,95%);height:min(520px,100% - 155px)}
+#win:is([data-app=Clock],[data-app=Settings]){width:min(430px,95%);height:min(520px,100% - 155px)}
 #win[data-app=Calculator]{min-width:290px;width:310px;height:min(437px,100% - 150px)}
 #win[data-app].max{inset:34px 0 100px;width:100%;height:calc(100% - 134px);border-radius:9px}
 #titlebar{height:52px;flex:none;background:linear-gradient(#fff,#eeeef0);border-bottom:1px solid #0002;display:flex;align-items:center;padding:0 15px;gap:16px;touch-action:none}
@@ -58,9 +58,23 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
 #Preview{padding:0}iframe{width:100%;height:100%;display:block;border:none}.library{max-width:780px;margin:auto;padding:clamp(14px,3vw,28px);text-align:left}
 #popup{top:35px;z-index:10;padding:6px;min-width:205px;max-width:min(335px,95vw);border-radius:11px;background:#f6f9ffe8}#popup button{padding:6px 10px}#popup button:hover{background:#097bfa;color:white}#popup p,#popup h3{margin:10px;line-height:1.5}#popup p svg{margin-right:10px}
 #popup.spot{left:50%!important;translate:-50%;top:20%;width:93%;max-width:520px;padding:12px}input,textarea{border:1px solid #0002;border-radius:8px;padding:9px;min-width:0}#popup input{width:100%;font-size:20px;margin-bottom:10px}
-#Calendar .buttons{justify-content:space-between}#Calendar h2{margin:0}.days{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;row-gap:7px;margin:18px 0}.days>*{padding:9px 0} .today{background:#fc4945;color:white;border-radius:30px}
+#win[data-app=Calendar]{width:min(772px,96%);height:min(535px,100% - 155px)}
+#Calendar{display:flex;flex-wrap:wrap;padding:0;align-content:flex-start}
+#Calendar>div,#Calendar section{flex:1 1 308px;min-width:0;padding:20px}
+#Calendar .buttons{justify-content:space-between}#Calendar h2{margin:0;font-size:21px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;row-gap:6px;margin:16px 0}.days>*{padding:9px 0}.days b{color:#82838a;font-size:12px}.today{background:#fc4945;color:white;border-radius:30px}
+.days .marked{background:#087af3;color:white;border-radius:24px}
+#Calendar section{text-align:left;background:#f4f5f8;padding:14px}
+#Calendar h3{margin:7px 9px 5px}#Calendar button+h3{margin-top:15px}
+#Calendar section button{display:grid;grid-template-columns:94px 1fr;text-align:left;width:100%;font-size:12px;line-height:17px;align-items:center;padding:7px 9px;color:#5b6271}
+#Calendar section b{display:block;color:#20232a;font-size:14px}
+#Calendar section span+span{border-left:3px solid #1983ee;padding-left:10px}
+#Calendar .study span+span{border-color:#ff645f}
+#Calendar .selected,.event-link{background:#2383ff20}.event-link{text-align:left;line-height:1.45;width:100%;padding:12px}.event-link b{color:#0968c9}
+#Settings select{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer}
+@media(max-width:640px),(max-height:600px){#Calendar>div{padding:12px}.days{row-gap:0;margin:6px 0}.days>*{padding:6px 0}}
 #Clock,.days,#Calculator{font-variant-numeric:tabular-nums}svg.bigclock:not([width]){width:90px;height:90px;filter:drop-shadow(0 2px 6px #0003)}#Clock h2{margin:5px}#Clock h3{margin:6px}#Clock input{width:82px}hr{border:none;border-bottom:1px solid #0001;margin:18px auto}
-#Settings{text-align:left;background:#f6f6fa}#Settings label{background:white;display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid #eee}input[type=checkbox]{width:20px;height:20px;accent-color:#147bee}
+#Settings{text-align:left;background:#f6f6fa}#Settings label{background:white;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;min-height:42px;border-bottom:1px solid #eee}input[type=checkbox]{width:20px;height:20px;accent-color:#147bee}
 #Calculator{background:#26262c;color:#fff}output{display:block;text-align:right;font-size:32px;overflow:auto;margin:0 0 15px;user-select:text}#Calculator div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#Calculator div button{background:#57575f;border-radius:30px;height:52px;font-size:21px}#Calculator div button:nth-child(4n),#Calculator div button:last-child{background:#ff9f09}#Calculator div button:nth-child(17){grid-column:span 2}
 #Notes{background:#fffef9}#Notes form{display:flex;flex-direction:column;padding:7% 9%;width:100%;gap:14px;overflow:auto}#Notes input{width:50%;background:transparent}#Notes textarea{flex:1;min-height:130px;resize:none;font:17px/28px Georgia;border:none;background:repeating-linear-gradient(transparent 0 27px,#edece1 27px 28px);padding:0}
 #Notes .primary{background:#ffca32;color:#352b1e;margin-left:auto}#Notes small,#auth{color:#655e4e;line-height:1.5}#Notes aside{width:33%;background:#eeeae0}#Notes aside button{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#Notes .reader{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.5}
@@ -110,9 +124,35 @@ article{user-select:text;padding:8px 10px 22px;font-size:16px;line-height:1.54}h
  .traffic button{position:relative}.traffic button:before{content:"";position:absolute;inset:-8px -3px}
  .traffic button:last-child{display:none}
  #tools button{padding:10px 6px}
- #win:is([data-app=Calendar],[data-app=Clock],[data-app=Settings]){width:calc(100% - 10px)}
+ #win:is([data-app=Clock],[data-app=Settings]){width:calc(100% - 10px)}
  #win[data-app=Calculator]{width:min(340px,100% - 10px)}
 }
 @media(max-height:480px) and (pointer:coarse),(max-height:480px) and (max-width:640px){#airship{top:18%;left:1%;width:min(40vw,232px);--drift:1vw;--swing:0px}#folders{left:max(32%,min(42vw,250px))}}
 @media(max-height:600px){#Notes form{padding:16px}#folders{right:10px}#stickers img{height:min(100px,24vh)}}
 @media(max-width:360px){#title{font-size:12px}#tools button{padding-inline:4px}#Notes .buttons:last-child{gap:0}#Notes form button{font-size:13px;padding:10px}}
+main{--dots:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 313 160' preserveAspectRatio='none' stroke='white' stroke-linecap='round'><path stroke-width='1.4' d='M15 25h.1M92 38h.1M74 125h.1M146 9h.1M219 77h.1M268 141h.1M288 33h.1M176 113h.1M115 83h.1M27 99h.1'/><path opacity='.66' d='M9 58h.1M205 37h.1M44 139h.1M296 93h.1M171 69h.1M244 128h.1M117 147h.1'/></svg>")}
+#weather,main:before{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+[data-weather]:not([data-weather=Clear]) main:before{content:"";background:linear-gradient(#617c97,#cbdeeaee 34%,#57678344 55%,#3c50652b)}
+.night[data-weather] main:before{content:"";background:linear-gradient(#051129,#0c285a 29%,#255589b0 49%,transparent 70%)}
+.night[data-weather=Clear] main:before{background:radial-gradient(circle at var(--moon,75% 32%),#fffee8 0 1.85vh,#fff4ce6b 2vh,transparent 6vh),var(--dots) 0 0/313px 160px,var(--dots) 5px 40px/489px 237px,linear-gradient(#07152f,#1b3965 63%,#526b83);height:51%;mask-image:linear-gradient(black 74%,transparent)}
+.night #weather{background:linear-gradient(#05163814 28%,#05152ca6 50%,#02193094)}
+[data-weather=Rain] #weather:after,[data-weather=Snow] #weather:after{content:"";position:absolute;inset:-160px -15vh 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 194 160' preserveAspectRatio='none' stroke='white'><path opacity='.55' d='M7 17v9M48 79v7M68 121v10M104 40v8M143 87v10M184 143v8M158 9v6'/><path opacity='.34' d='M21 105v6M88 8v4M89 84v6M129 127v5M168 52v5M31 37v6M51 146v5M5 67v6'/></svg>") 0 0/194px 160px;transform:skew(-8deg)}
+[data-weather=Snow] #weather:after{background:var(--dots) 0 0/407px 160px,var(--dots) 18px 9px/219px 80px;transform:none}
+body:not(.still)[data-weather=Rain] #weather:after{animation:fall .37s linear infinite}
+body:not(.still)[data-weather=Snow] #weather:after{animation:snow 5s linear infinite}
+@keyframes snow{50%{translate:22px 80px}to{translate:0 160px}}
+@keyframes fall{to{translate:0 160px}}
+@media(max-width:640px){main{--moon:80% 49%}}
+@media(max-height:480px){main{--moon:27% 66%}}
+.night ::placeholder{color:#adb5c2}
+.night{color-scheme:dark;color:#f4f6ff}
+.night :is(#bar,#dock){background:#0d192aa6}.night #dock button.live:after{background:white}
+.night :is(#win,#popup,#Settings,#Notes,#Calendar section,aside,#Notes aside,#dock button span){background:#202530}
+.night :is(#titlebar,#Settings label,#content,.reader,.experience nav),.night .pane:not(#Calculator,#Settings,#Notes){background:#2d333e}
+.night :is(#Calendar section b,.experience,.entry h2){color:#f4f6ff}
+.night aside .selected{background:#ffffff1a}
+.night :is(#Calendar section button,.days b,.authors,.entry span,.meta,aside small,#auth,#Notes small,.experience small,.experience nav span){color:#c0c8d6}
+.night :is(a,article small,.experience button,.event-link b,#Research .entry:first-of-type span,aside svg){color:#83c3ff}
+.night #Notes textarea{background:repeating-linear-gradient(transparent 0 27px,#ffffff18 27px 28px)}
+.night #Settings label{border-color:#ffffff18}
+.night .traffic:hover button{color:#111}
