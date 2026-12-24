@@ -8,8 +8,8 @@ body:not(.still) #airship{animation:drift 24s ease-in-out infinite alternate,tur
 @keyframes drift{to{transform:translate(var(--drift,12vw),-.7vh)}}
 @keyframes turn{0%,47.5%,100%{background-position:center top;translate:0}50%,97.5%{background-position:center bottom;translate:clamp(0px,70vw - 390px,var(--swing,47%))}}
 #moo{position:absolute;inset:0 auto auto 0;width:100px;height:70px;transform-origin:0 0}
-#cow-hint{position:absolute;translate:-50% -100%;rotate:-10deg;pointer-events:none;white-space:nowrap;background:white;color:#233044;box-shadow:0 3px 10px #1234;border-radius:15px;padding:6px 12px;font-size:13px;font-weight:600;animation:hint 2.8s both}
-#cow-hint:after{content:"";position:absolute;left:50%;bottom:-4px;width:9px;height:9px;background:white;transform:translateX(-50%) rotate(45deg)}
+#cow-hint{position:absolute;translate:-50% -100%;rotate:calc(-10deg * var(--side));pointer-events:none;width:88px;text-align:center;color:#202834;font-size:13px;font-weight:600;line-height:48px;filter:drop-shadow(0 2px 2px #1234);animation:hint 2.8s both}
+#cow-hint svg{position:absolute;inset:0;z-index:-1;overflow:visible;scale:var(--side) 1}
 #moo:hover+#cow-hint{visibility:hidden}
 @keyframes hint{0%,100%{opacity:0;transform:translateY(5px)}12%,85%{opacity:1;transform:none}}
 #moo:not([style]),main:has(#win:not([hidden])) #moo{display:none}

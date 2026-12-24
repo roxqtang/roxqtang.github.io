@@ -78,7 +78,12 @@ if(auto||moving||eat||!prefs.motion){
 }else if(t>=nextHint){
  nextHint=t+35000+random()*25000
  if(!moo.matches(':hover')&&pop.hidden){
-  hint.style.left=x+'px';hint.style.top=y-size*.88-9+'px';hint.hidden=false
+  const dir=cos(angle),head=x+size*.5*dir,side=head<96?1:head>W-96?-1:dir<0?-1:1
+  const left=head+side*46,top=y-size*.74-19,folders=$('#folders').getBoundingClientRect()
+  if(left+48<folders.left||top-56>folders.bottom){
+   hint.style.setProperty('--side',side)
+   hint.style.left=left+'px';hint.style.top=top+'px';hint.hidden=false
+  }
  }
 }
 if(!moving&&!eat&&t<redraw)return
