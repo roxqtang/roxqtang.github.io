@@ -10,28 +10,47 @@
 <script defer src="icons.js"></script><script defer src="research.js?v=6"></script><script defer src="desktop.js?v=6"></script><script defer src="notes.js?v=6"></script><script defer src="pasture.js?v=7"></script>
 </head><body>
 <main aria-label="Qiance Tang’s desktop">
-<svg id="airship" role="img" aria-label="Qiance Tang" width="130" viewBox="0 0 600 182">
+<svg id="airship" role="img" aria-label="Qiance Tang" width="130" viewBox="0 0 600 300">
 <defs>
  <linearGradient id="silk" x2="0" y2="1">
-  <stop stop-color="#d9ecfc"/><stop offset=".19" stop-color="#fffef4"/><stop offset=".41" stop-color="#faf7ec"/><stop offset=".66" stop-color="#c5d3db"/><stop offset=".88" stop-color="#809aac"/><stop offset="1" stop-color="#55778f"/>
+  <stop stop-color="#ebf5ff"/><stop offset=".24" stop-color="#fffef4"/><stop offset=".55" stop-color="#fffaf1"/><stop offset=".83" stop-color="#c4d4dc"/><stop offset="1" stop-color="#8097aa"/>
  </linearGradient>
- <radialGradient id="rim" cx=".59" cy=".4" r=".61">
-  <stop offset=".62" stop-color="#eff8ff" stop-opacity="0"/><stop offset="1" stop-color="#2b577e" stop-opacity=".52"/>
- </radialGradient>
- <path id="envelope" d="M19 85C129 32 235 7 391 7C519 7 592 37 592 82S515 156 389 156C246 156 113 122 19 89Z"/>
+ <linearGradient id="navy" x2="0" y2="1"><stop stop-color="#286093"/><stop offset="1" stop-color="#0c294f"/></linearGradient>
+ <path id="star" d="M0-20L5-6 20-6 8 3 12 18 0 9-12 18-8 3-20-6-5-6Z"/>
+ <path id="flag" d="M-18 0H18L-9 40Z"/>
+ <clipPath id="portrait"><circle cx="170" cy="96" r="66"/></clipPath>
 </defs>
-<path fill="url(#silk)" d="M142 57L69 4H28L46 84L27 167H65L137 117Z"/>
-<path fill="#df5937" d="M28 4H69L93 22H32ZM27 167H65L90 150H31Z"/>
-<path fill="#577391" opacity=".42" d="M44 84L35 33L62 75L35 143Z"/>
-<use href="#envelope" fill="url(#silk)"/><use href="#envelope" fill="url(#rim)"/>
-<path stroke="#536f8c" stroke-width="1.6" opacity=".22" fill="none" d="M159 34Q124 81 162 128M258 16Q235 80 260 146M372 8Q369 83 372 156M475 12Q506 81 475 151M540 26Q591 81 540 136"/>
-<path fill="#fff" opacity=".62" d="M133 50Q350 -9 522 34Q346 5 133 50"/>
-<path fill="#58778e" d="M3 92L76 70L127 80L65 95Z"/>
-<path fill="#dce7ea" d="M3 90L76 69L127 80Z"/>
-<path fill="#47647a" d="M326 150Q409 157 474 149L461 170Q450 178 361 173Z"/>
-<path fill="#dce5e7" d="M355 155H467L459 168H369Z"/>
-<path stroke="#29475e" stroke-width="8" stroke-dasharray="11 4" d="M374 161H460"/>
-<text x="361" y="101" fill="#2b4762" text-anchor="middle" font-family="Arial,sans-serif" font-size="61" font-weight="600">Qiance Tang</text>
+<g fill="#e44534">
+ <path d="M132 65L69 7H19L39 91 17 181H66L128 128Z"/>
+ <path fill="#fdf6df" d="M25 35H99L109 46H28ZM25 149H100L88 160H22Z"/>
+ <path fill="url(#navy)" d="M28 46H110L135 124 100 149H25L39 91Z"/>
+ <path d="M120 127C167 286 460 314 536 132" fill="none" stroke="#264c70" stroke-width="4"/>
+ <use href="#flag" fill="#143765" transform="translate(147 178) rotate(52)"/>
+ <use href="#flag" fill="#fff4cb" transform="translate(180 211) rotate(37)"/>
+ <use href="#flag" transform="translate(221 235) rotate(24)"/>
+ <use href="#flag" fill="#143765" transform="translate(267 250) rotate(13)"/>
+ <use href="#flag" fill="#fff4cb" transform="translate(317 257) rotate(3)"/>
+ <use href="#flag" transform="translate(368 255) rotate(-8)"/>
+ <use href="#flag" fill="#143765" transform="translate(417 243) rotate(-20)"/>
+ <use href="#flag" fill="#fff4cb" transform="translate(461 221) rotate(-33)"/>
+ <use href="#flag" transform="translate(500 189) rotate(-48)"/>
+</g>
+<path fill="#254463" d="M324 175H464L448 203H362Z"/>
+<path stroke="#cee3ec" stroke-width="9" stroke-dasharray="12 4" d="M360 192H449"/>
+<path fill="url(#navy)" d="M18 97Q430-29 575 59C645 162 458 227 134 141Z"/>
+<path fill="#e44534" d="M16 93C144 30 244 5 395 5C531 5 594 39 594 96C594 200 189 184 16 99Z"/>
+<path fill="url(#silk)" d="M14 93C144 30 244 5 395 5C531 5 594 39 594 96C586 171 261 186 14 93"/>
+<path fill="url(#navy)" d="M12 96Q124 33 256 18Q172 44 136 123Z"/>
+<path fill="#e44534" d="M12 94Q102 40 174 32L124 59Z"/>
+<path fill="#183660" d="M3 105L75 79L134 93L69 108Z"/>
+<path fill="#d6e7ee" d="M3 103L75 79L134 93Z"/>
+<circle cx="170" cy="96" r="75" fill="#fff6db" stroke="#153567" stroke-width="7"/>
+<image x="78" y="16" width="184" height="184" clip-path="url(#portrait)" href="data:image/webp;base64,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"/>
+<g transform="translate(285 33) skewX(-8)" fill-rule="evenodd">
+ <path fill="#132e57" transform="scale(.94 1)" d="M0 9L9 0H32L41 9V37L36 42L43 51H29L25 46H9L0 37ZM13 11V35H23L18 28H28V11ZM49 0H62V46H49ZM67 46L81 0H100L114 46H100L98 38H83L81 46ZM86 28H95L90 10ZM119 46V0H132L148 24V0H160V46H147L131 22V46ZM168 9L177 0H200L209 9V18H196V11H181V35H196V28H209V37L200 46H177L168 37ZM217 0H254V11H230V18H251V28H230V35H254V46H217Z"/>
+ <path fill="#d93128" transform="translate(15 53) scale(.96 .96)" d="M0 0H54V14H36V60H18V14H0ZM42 60L62 0H85L104 60H85L82 49H64L61 60ZM68 36H79L73 14ZM109 60V0H126L147 31V0H163V60H146L125 29V60ZM172 12L184 0H215L226 11V21H209V14H189V46H209V38H200V26H226V50L216 60H184L172 48Z"/>
+ <g fill="#163b6a"><use href="#star" transform="translate(-9 81) scale(.83)"/><use href="#star" transform="translate(254 81) scale(.83)"/></g>
+</g>
 </svg>
 <canvas id="pasture" aria-hidden="true"></canvas>
 <button id="moo" title="Hear the cow" aria-label="Play the moo box"></button>
