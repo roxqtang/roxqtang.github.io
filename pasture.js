@@ -3,7 +3,7 @@ const c=document.querySelector('#pasture'),ctx=c.getContext('2d'),sprite=new Ima
 sprite.src='assets/holstein.webp'
 const places=[[.12,.79],[.23,.665],[.365,.83],[.436,.61],[.636,.78],[.745,.62],[.88,.85],[.95,.716],[.062,.57],[.565,.675],[.186,.88,1],[.303,.742,1],[.535,.87,1],[.681,.68,1],[.836,.76,1]]
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x)),skyline=[.427,.43,.455,.47,.468,.461,.497,.51,.518,.47,.44,.433,.454,.481,.479,.457,.468];
-let W,H,bg,fields=[],x,y,angle=-PI/8,frame=0,eat=0,last=0,target,auto=false,pause=0,prev=-1
+let W,H,bg,fields=[],x,y,angle=PI/8,frame=0,eat=0,last=0,target,auto=false,pause=0,prev=-1
 function topAt(X){let s=clamp(((X-W/2)/bg+.5)*16,0,15.99),i=Math.floor(s);return H*(skyline[i]+(skyline[i+1]-skyline[i])*(s-i)+.033)}
 function limit(X,Y){let margin=Math.min(82,H*.081);X=clamp(X,margin,W-margin);let floor=H-(Math.abs(X-W/2)<Math.min(W*.5,320)?Math.min(100,H*.125):16);return [X,clamp(Y,topAt(X),floor)]}
 function resize(){
@@ -60,7 +60,8 @@ o.until=t+(o.g?26000:14000);if(o.g){eat=t;pause=t+4250}else sticker(o)}
 }
 let k=moving?Math.floor(frame):14
 if(eat){let elapsed=(t-eat)/1000;k=14+clamp(Math.floor(Math.min(elapsed,2.3-elapsed)*17),0,7);if(k===21)k+=Math.floor((1+sin(elapsed*16))*1.1);if(elapsed>=2.3)eat=0}
-const facing=(Math.round(angle/PI*8)%16+16)%16,w=size*216/132
+// Screen Y increases toward the viewer. The rendered yaw rows turn away.
+const facing=(16-Math.round(angle/PI*8)%16)%16,w=size*216/132
 ctx.save();ctx.translate(x,y);ctx.filter='blur(2px)';ellipse(size*.26,-1,size*.61,size*.066,'#14251177');ellipse(0,0,size*.31,size*.04,'#0b190790');ctx.restore()
 if(sprite.naturalWidth)ctx.drawImage(sprite,k*216,facing*132,216,132,x-w/2,y-.872*size,w,size)
 }
