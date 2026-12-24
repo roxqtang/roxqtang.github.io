@@ -1,9 +1,24 @@
 (()=>{
 const c=document.querySelector('#pasture'),ctx=c.getContext('2d'),sprite=new Image(),{sin,cos,PI,random,hypot}=Math
 const moo=$('#moo'),hint=$('#cow-hint')
-let sound,nextHint=performance.now()+8000
+let sound,folders,met=opts('metCow'),nextHint=6000
+function speak(text){
+ if(!text){
+  const lines={Clear:matchMedia('(prefers-color-scheme:dark)').matches?['Moo-n!','Stars!']:['Sunny!','Warm fur!'],Overcast:['Cloudy!','Ah, shade!'],Rain:['Wet ears!','Mud bath!'],Snow:['Brrr!','Snow day!']}[document.body.dataset.weather]
+  text=lines[0]===hint.lastChild.data?lines[1]:lines[0]
+ }
+ folders=$('#folders').getBoundingClientRect()
+ hint.lastChild.data=text
+ if(!hint.hidden)hint.getAnimations().forEach(a=>a.currentTime=0)
+ hint.hidden=false;redraw=0
+ nextHint=performance.now()+(met?16000+random()*8000:9000)
+}
 hint.onanimationend=()=>hint.hidden=true
-moo.onclick=()=>{hint.hidden=true;nextHint=performance.now()+60000;sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})}
+moo.onclick=()=>{
+ speak(met?null:'Welcome!')
+ if(!met){met=true;opts('metCow',true)}
+ sound??=new Audio('assets/moo.mp3');sound.play().catch(()=>{})
+}
 sprite.src='assets/holstein.webp?v=6'
 // Flower beds use ground position, stem height and variety. Grass has no flower head.
 const places=[[.115,.799,19,1],[.23,.665,31,2],[.365,.83,23,0],[.436,.61,15,1],[.636,.78,34,3],[.745,.62,20,1],[.88,.87,27,2],[.946,.714,15,0],[.062,.57,26,3],[.565,.675,18,0],
@@ -73,19 +88,9 @@ if(!sprite.complete||!sprite.naturalWidth)return
 if(auto===win.hidden){auto=!win.hidden;target=[x,y];pause=t+650}
 if(auto&&t>pause&&hypot(target[0]-x,target[1]-y)<3){target=limit(random()*W,(.55+random()*.36)*H);pause=t+650}
 let size=clamp(H*.083,49,127)*clamp(.46+(y/H-.49)*1.83,.43,1.28),dx=target[0]-x,dy=target[1]-y,dist=hypot(dx,dy),moving=dist>2&&!eat&&prefs.motion
-if(auto||moving||eat||!prefs.motion){
+if(auto||!pop.hidden){
  if(!hint.hidden)hint.hidden=true
-}else if(t>=nextHint){
- nextHint=t+35000+random()*25000
- if(!moo.matches(':hover')&&pop.hidden){
-  const dir=cos(angle),head=x+size*.5*dir,side=head<96?1:head>W-96?-1:dir<0?-1:1
-  const left=head+side*46,top=y-size*.74-19,folders=$('#folders').getBoundingClientRect()
-  if(left+48<folders.left||top-56>folders.bottom){
-   hint.style.setProperty('--side',side)
-   hint.style.left=left+'px';hint.style.top=top+'px';hint.hidden=false
-  }
- }
-}
+}else if(t>=nextHint)speak(met?null:'click me')
 if(!moving&&!eat&&t<redraw)return
 redraw=moving||eat?0:Math.min(...fields.map(o=>o.until>t?o.until:Infinity))
 if(moving){
@@ -94,6 +99,16 @@ turn=Math.atan2(sin(turn),cos(turn));angle+=clamp(turn,-5.4*dt,5.4*dt)
 let v=Math.min(dist,dt*size*(auto?.66:1.48)*clamp(1.45-Math.abs(turn),0,1))
 ;[x,y]=limit(x+v*dx/dist,y+v*dy/dist);frame=(frame+v/size*16)%14
 if(auto&&dist-v<=2)pause=t+2200+random()*3600
+}
+if(!hint.hidden){
+ const dir=cos(angle),head=x+size*.5*dir,top=y-size*.74-19
+ let side=head<96?1:head>W-96||dir<0?-1:1,left=head+side*46,base=top
+ if(left+48>folders.left&&top-56<folders.bottom){
+  if(folders.left>W/2){side=-1;left=Math.min(head-46,folders.left-50)}
+  else{base=folders.bottom+56;left=clamp(x+side*(size*.6+55),49,W-49)}
+ }
+ hint.style.setProperty('--side',side)
+ hint.style.translate=(left-44)+'px '+(base-48)+'px'
 }
 ctx.clearRect(0,0,W,H)
 for(const o of fields){
