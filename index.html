@@ -6,46 +6,32 @@
 <meta name="theme-color" content="#1766b8"><link rel="icon" href="assets/icon.svg">
 <link rel="preload" as="image" href="assets/meadow.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/holstein.webp?v=6">
-<link rel="stylesheet" href="desktop.css?v=7">
+<link rel="stylesheet" href="desktop.css?v=8">
 <script defer src="icons.js"></script><script defer src="research.js?v=6"></script><script defer src="desktop.js?v=6"></script><script defer src="notes.js?v=6"></script><script defer src="pasture.js?v=7"></script>
 </head><body>
 <main aria-label="Qiance Tang’s desktop">
-<svg id="airship" role="img" aria-label="Qiance Tang" width="285" viewBox="0 0 640 230">
+<svg id="airship" role="img" aria-label="Qiance Tang" width="130" viewBox="0 0 600 182">
 <defs>
- <linearGradient id="h" x2="0" y2="1">
-  <stop stop-color="#fdfdff"/><stop offset=".22" stop-color="#fffef3"/><stop offset=".45" stop-color="#f5f3e9"/><stop offset=".65" stop-color="#d8dcdc"/><stop offset=".85" stop-color="#a3b1bd"/><stop offset="1" stop-color="#748ea1"/>
+ <linearGradient id="silk" x2="0" y2="1">
+  <stop stop-color="#d9ecfc"/><stop offset=".19" stop-color="#fffef4"/><stop offset=".41" stop-color="#faf7ec"/><stop offset=".66" stop-color="#c5d3db"/><stop offset=".88" stop-color="#809aac"/><stop offset="1" stop-color="#55778f"/>
  </linearGradient>
- <linearGradient id="b" x2=".25" y2="1">
-  <stop stop-color="#426991"/><stop offset=".55" stop-color="#153961"/><stop offset="1" stop-color="#081d37"/>
- </linearGradient>
- <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffcd5c"/><stop offset="1" stop-color="#e58916"/></linearGradient>
- <radialGradient id="s" cx=".69" cy=".37" r=".72">
-  <stop offset=".54" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#284769" stop-opacity=".5"/>
+ <radialGradient id="rim" cx=".59" cy=".4" r=".61">
+  <stop offset=".62" stop-color="#eff8ff" stop-opacity="0"/><stop offset="1" stop-color="#2b577e" stop-opacity=".52"/>
  </radialGradient>
- <path id="hull" d="M20 103C94 82 199 4 410 4C556 4 633 50 633 101S552 196 408 196C217 196 80 122 20 112Z"/>
- <clipPath id="t"><use href="#hull"/></clipPath>
+ <path id="envelope" d="M19 85C129 32 235 7 391 7C519 7 592 37 592 82S515 156 389 156C246 156 113 122 19 89Z"/>
 </defs>
-<path fill="url(#b)" d="M148 85L85 14Q82 9 75 9H24L41 105 22 198H78L148 131"/>
-<path fill="url(#gold)" d="M38 89L31 50H117L139 76ZM35 136L29 164H116L136 143Z"/>
-<path fill="#fff8" d="M37 88L25 12 41 86 28 184Z"/>
-<use href="#hull" fill="url(#h)"/><use href="#hull" fill="url(#s)"/>
-<g clip-path="url(#t)">
- <path d="M11 102Q129 40 224 15Q179 37 159 64Q110 86 68 115Z" fill="url(#b)"/>
- <path d="M624 76Q643 99 623 127L618 125Q635 100 619 78Z" fill="#c4b591"/>
- <path d="M8 107Q131 140 407 146Q591 148 639 101V210H23Z" fill="url(#b)"/>
- <path d="M8 106Q156 133 408 136Q579 137 641 100L633 110Q570 148 408 146Q188 144 8 106" fill="url(#gold)"/>
- <path fill="none" stroke="#284665" opacity=".11" stroke-width="1.6" d="M173 27Q106 103 174 179M261 7Q206 104 261 193M359 0Q337 103 359 203M455 0Q466 103 455 199M542 15Q594 110 539 193M596 40Q645 103 594 168"/>
- <path d="M167 61Q394 -12 570 50Q380 13 167 61" fill="#fff" opacity=".8"/>
-</g>
-<text x="378" y="110" textLength="355" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Georgia,serif" font-size="61" letter-spacing="-2" font-weight="bold" fill="#122e52">Qiance Tang</text>
-<path d="M6 113Q9 106 105 91L149 97Q129 105 6 113" fill="url(#b)"/>
-<path d="M7 112L104 91 149 97Z" fill="#8298ad"/>
-<path d="M352 189Q427 201 491 188L477 214Q473 222 446 222H389L364 209Z" fill="url(#h)"/>
-<path d="M392 200H479L473 211H392Z" fill="#102d4b"/>
-<path d="M406 199V213M420 199V213M434 199V213M448 199V213M462 199V213" stroke="#ccd7db" stroke-width="3"/>
-<path d="M381 217H471Q464 224 441 224H393Z" fill="#19385a"/>
-<ellipse cx="340" cy="202" rx="3" ry="23" fill="#283a45" opacity=".54"/>
-<path d="M338 203Q357 191 378 199L371 210Q350 211 338 203" fill="url(#b)"/>
+<path fill="url(#silk)" d="M142 57L69 4H28L46 84L27 167H65L137 117Z"/>
+<path fill="#df5937" d="M28 4H69L93 22H32ZM27 167H65L90 150H31Z"/>
+<path fill="#577391" opacity=".42" d="M44 84L35 33L62 75L35 143Z"/>
+<use href="#envelope" fill="url(#silk)"/><use href="#envelope" fill="url(#rim)"/>
+<path stroke="#536f8c" stroke-width="1.6" opacity=".22" fill="none" d="M159 34Q124 81 162 128M258 16Q235 80 260 146M372 8Q369 83 372 156M475 12Q506 81 475 151M540 26Q591 81 540 136"/>
+<path fill="#fff" opacity=".62" d="M133 50Q350 -9 522 34Q346 5 133 50"/>
+<path fill="#58778e" d="M3 92L76 70L127 80L65 95Z"/>
+<path fill="#dce7ea" d="M3 90L76 69L127 80Z"/>
+<path fill="#47647a" d="M326 150Q409 157 474 149L461 170Q450 178 361 173Z"/>
+<path fill="#dce5e7" d="M355 155H467L459 168H369Z"/>
+<path stroke="#29475e" stroke-width="8" stroke-dasharray="11 4" d="M374 161H460"/>
+<text x="361" y="101" fill="#2b4762" text-anchor="middle" font-family="Arial,sans-serif" font-size="61" font-weight="600">Qiance Tang</text>
 </svg>
 <canvas id="pasture" aria-hidden="true"></canvas>
 <button id="moo" title="Hear the cow" aria-label="Play the moo box"></button>
