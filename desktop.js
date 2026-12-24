@@ -12,7 +12,7 @@ dock.insertAdjacentHTML('beforeend',B('app:'+n,appIcon(n)+'<span>'+n+'</span>',n
 let p=document.createElement('div');p.id=n;p.className='pane';p.hidden=true;$('#panes').append(p);panes[n]=p}
 $('#folders').innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a4e7ff"/><stop offset="1" stop-color="#50bcf9"/></linearGradient></defs></svg>'+roots.map(n=>B('go:'+n,folder(n)+'<span>'+n+'</span>')).join('')
 function menuBar(){
-bar.innerHTML=B('menu:Qiance',icon('apple'),'About this desktop')+B('menu:App',win.hidden?'Qiance Tang':current,'','appname')+['File','View','Go','Window','Help'].map(n=>B('menu:'+n,n,'','wide')).join('')+'<i></i>'+B('app:Notes',icon('mail'),'Notes','wide')+B('menu:Network',icon('wifi'),'Network','wide')+B('search',icon('search'),'Search research')+B('app:Settings',icon('control'),'Settings')+B('app:Calendar','<time></time>','Date and time');tickClock()}
+bar.innerHTML=B('menu:Qiance',icon('cow'),'About this desktop')+B('menu:App',win.hidden?'Qiance Tang':current,'','appname')+['File','View','Go','Window','Help'].map(n=>B('menu:'+n,n,'','wide')).join('')+'<i></i>'+B('app:Notes',icon('mail'),'Notes','wide')+B('menu:Network',icon('wifi'),'Network','wide')+B('search',icon('search'),'Search research')+B('app:Settings',icon('control'),'Settings')+B('app:Calendar','<time></time>','Date and time');tickClock()}
 function tickClock(){
 let t=new Date(),date=(fmt)=>t.toLocaleString('en-US',fmt)
 $('time').textContent=date(mobile()?{month:'short',day:'numeric'}:{weekday:'short',month:'short',day:'numeric'})+'  '+date({hour:'numeric',minute:'2-digit'})
